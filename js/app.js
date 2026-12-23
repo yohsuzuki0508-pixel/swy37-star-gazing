@@ -334,7 +334,10 @@ function tap(x,y,touch,pm){
   var m=pickMet(x,y,touch)||(pm&&mets.indexOf(pm)>=0?pm:null);if(m){openPerson(m.p,m.s.slice(),'caught',m);return}
   var s=pickStar(x,y,touch);if(s){openPerson(s,S.toScr(s.star.w),'star');return}
   burst(x,y,6,[.8,.88,1],22)}
-$('bGo').addEventListener('click',enter);cv.addEventListener('click',function(){if(st==='gate'&&!$('bGo').disabled)enter()});                 /* 船を押しても乗れる */$('bSkip').addEventListener('click',skip);
+/* 船を押しても乗れる。まだ読み込み中なら、押したことを覚えておき、整いしだい乗せる */
+var boardOK=0,want=0;
+function board(){if(st!=='gate'||!ready)return;if(boardOK)enter();else if(!want){want=1;$('bGo').classList.add('wait');snd('scene','sea');snd('start');if(muted)snd('muted',true)}}
+$('bGo').addEventListener('click',board);cv.addEventListener('click',board);$('bSkip').addEventListener('click',skip);
 $('bWrite').addEventListener('click',function(){openWrite()});$('bLet').addEventListener('click',function(){letGo()});
 $('bNext').addEventListener('click',function(){if(st==='gate'){enter();skip();return}if(st!=='sky')return;var p=nextPerson();openPerson(p,starScr(p),'star')});
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(st==='write')cancelWrite();else if(st==='card')$('cX').click();else if(st==='list')closeList();else if(HOLD&&HOLD.ui)letGo();else skip()});
@@ -343,7 +346,7 @@ $('bSnd').addEventListener('click',function(){muted=!muted;store('mute',muted);s
 
 /* ---------- 一枚ごと ---------- */
 function A3(c,k){return[c[0]*k,c[1]*k,c[2]*k]}
-var CFG={lamp:.075,flood:.17,str:.40,night:2.6,stern:4.5,spill:.085,ship:.27};
+var CFG={lamp:.112,flood:.10,str:.17,night:2.6,stern:4.5,spill:.085,ship:.27};
 function deckOpt(card){if(!deckJ)return null;var G=deckJ.groups;function c(g,k){var z=G[g];return A3(z.color,z.S*k)}
   var on=card?0:1;return{lamp:c('lamps',CFG.lamp*L.lamps*on),flood:c('flood',CFG.flood*L.flood*on),string:c('string',CFG.str*L.str*on),night:c('night',CFG.night*(card?1.1:(.55+.45*L.sky)*(1-.8*Math.max(L.lamps,L.flood,L.str*.6)))),stern:c('stern',CFG.stern*(card?.13:.62-.34*sm(1.6,6.5,L.lim))),spill:A3([1,.72,.44],CFG.spill*(L.flood*.55+L.lamps*.25+L.str*.2)*on+.004)}}
 function render(o){
@@ -403,12 +406,12 @@ function json(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json
 var big=!phone&&Math.max(screen.width,screen.height)*(devicePixelRatio||1)>1600,fine=big||(devicePixelRatio>=2&&S.maxTex>=8192),v='?v='+(document.documentElement.getAttribute('data-v')||'1');
 var fonts=document.fonts?Promise.race([Promise.all(['200 40px Nunito','300 40px Nunito','400 20px Nunito','500 16px Nunito','400 20px "Zen Maru Gothic"'].map(function(f){return document.fonts.load(f,'Aあ')})),new Promise(function(r){setTimeout(r,3500)})]).catch(function(){}):Promise.resolve();
 var shipP=Promise.all([json('img/ship.json'+v),img('img/ship-lit-'+(big?3840:1920)+'.webp'+v),img('img/ship-night-1920.webp'+v)]).then(function(a){shipJ=a[0];shipJ.tex=a[1].naturalWidth;S.setImage('shL',a[1],true);S.setImage('shN',a[2],true);S.has.ship=true;setShip()}).catch(function(e){if(Q.get('debug'))console.warn('ship',e)});
-var deckP=Promise.all([json('img/deck.json'+v),img('img/deck-a-'+(fine?5120:3072)+'.webp'+v),img('img/deck-b-'+(phone?1536:3072)+'.webp'+v),img('img/deck-c-1536.webp'+v)]).then(function(a){deckJ=a[0];S.setImage('dkA',a[1]);S.setImage('dkB',a[2]);S.setImage('dkC',a[3]);S.has.deck=true}).catch(function(e){if(Q.get('debug'))console.warn('deck',e)});
+var deckP=Promise.all([json('img/deck.json'+v),img('img/deck-a-'+(fine?5120:3072)+'.webp'+v),img('img/deck-b-'+(phone?1536:3072)+'.webp'+v),img('img/deck-c-'+(big?3072:1536)+'.webp'+v)]).then(function(a){deckJ=a[0];S.setImage('dkA',a[1]);S.setImage('dkB',a[2]);S.setImage('dkC',a[3]);S.has.deck=true}).catch(function(e){if(Q.get('debug'))console.warn('deck',e)});
 $('nAll').textContent=N;
 if(LETTER){$('gK').textContent='For '+LETTER.to;$('gT').textContent=(LETTER.from||'A shipmate')+' wrote to you.';$('gP').textContent='The words are waiting in the stars that were above our ship.';$('gGo').textContent='Come aboard to read them'}
 document.body.classList.add('is-loading');
 Promise.all([fonts,shipP]).then(function(){layout();ready=true;fN=0;document.body.classList.remove('is-loading');document.body.classList.add('ready');requestAnimationFrame(function(n){last=n/1000;frame(n)})});
-Promise.all([fonts,shipP,deckP]).then(function(){$('bGo').disabled=false;if(BACK&&!LETTER){var w8=setInterval(function(){if(ready){clearInterval(w8);resume()}},30);return}if(Q.get('go')==='1')setTimeout(enter,200)});
+Promise.all([fonts,shipP,deckP]).then(function(){boardOK=1;if(BACK&&!LETTER){var w8=setInterval(function(){if(ready){clearInterval(w8);resume()}},30);return}if(want||Q.get('go')==='1')setTimeout(enter,want?30:200)});
 var rz=0;addEventListener('resize',function(){if(st==='write'&&Math.abs(innerWidth-W)<2)return;clearTimeout(rz);rz=setTimeout(function(){if(!ready)return;var sky=cam.tp>5;layout();if(L.mode==='deck'){cam.tf=V.fov;cam.tp=sky?V.sky:V.deck}},120)});
 addEventListener('hashchange',function(){var n=readLetter();if(n)location.reload()});
 if(Q.get('debug')==='1')window.__sg={S:S,L:L,cam:cam,V:V,CFG:CFG,P:P,ship:ship,st:function(){return st},T:function(){return T},mets:function(){return mets},hold:function(){return HOLD},open:function(i,f){openPerson(P[i],f||[W*.6,H*.3],'caught')},skip:skip,enter:enter,coda:coda,call:call,q:function(){return q},fps:function(){return 1000/fAvg},letter:letterURL,draw:drawCard,letGo:letGo,set:function(k,v){L[k]=v}};
