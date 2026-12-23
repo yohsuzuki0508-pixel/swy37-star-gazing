@@ -122,8 +122,8 @@ var WF=HD+NOISE+[
 ' if(uShipOn>0.){float D=uShip.x;if(-p.y<D){vec3 acc=vec3(0.);float aw=0.;float jit=h21(gl_FragCoord.xy+fract(uT)*61.);',
 '  for(int i=0;i<7;i++){float k=(float(i)+jit)/7.;vec2 s2=s*(.35+1.5*k)+vec2(0.,(k-.5)*.10);vec3 nn=normalize(vec3(-s2.x*.42,1.,-s2.y));vec3 q=reflect(d,nn);',
 '   q.y=abs(q.y);if(q.z>-.02)continue;float tt=(-D-p.y)/q.z;vec2 hit=vec2(p.x+q.x*tt,q.y*tt);vec2 uv=vec2((hit.x-uShip.y)/uShip.z+.5,1.-hit.y/uShip.w);float a;vec3 q3=shipT(uv,3.2,a);acc+=q3*(a>0.?1.:0.);aw+=a;}',
-'  float sx=(p.x-uShip.y)/uShip.z,dz=-p.y-(D-7.);float fw=texture(uNz,vec2(p.x*.021-uT*.03,p.y*.09)).g*.6+texture(uNz,vec2(p.x*.09-uT*.1,p.y*.31)).b*.6;float ln=smoothstep(-.52,-.40,sx)*smoothstep(.50,.44,sx);float tr=smoothstep(-.46,-.52,sx)*exp((sx+.5)*1.5);',
-'  float fo=(exp(-dz*dz/9.)*ln*.8+exp(-dz*dz/40.)*tr*.55+exp(-pow(dz-4.,2.)/10.)*smoothstep(.2,.5,sx)*smoothstep(.55,.47,sx))*smoothstep(.45,.85,fw);c+=fo*(vec3(.16,.115,.07)*uShLit*ln+vec3(.020,.027,.033)*uSky);',
+'  float sx=(p.x-uShip.y)/uShip.z,dz=-p.y-(D-7.);float fw=texture(uNz,vec2(p.x*.021-uT*.03,p.y*.09)).g*.6+texture(uNz,vec2(p.x*.09-uT*.1,p.y*.31)).b*.6;float ln=smoothstep(-.47,-.40,sx)*smoothstep(.425,.37,sx);float tr=smoothstep(-.42,-.50,sx)*exp((sx+.5)*3.2);float br=smoothstep(.34,.72,texture(uNz,vec2(p.x*.013-uT*.021,.37)).g*.55+texture(uNz,vec2(p.x*.055-uT*.06,.71)).b*.55);',
+'  float fo=(exp(-dz*dz/9.)*ln*.62+exp(-dz*dz/40.)*tr*.34+exp(-pow(dz-3.,2.)/9.)*smoothstep(.22,.40,sx)*smoothstep(.445,.415,sx)*.55)*smoothstep(.45,.85,fw)*br;c+=fo*(vec3(.16,.115,.07)*uShLit*ln+vec3(.020,.027,.033)*uSky);',
 '  float occ=clamp(aw/7.,0.,1.);c=mix(c,c*.35,occ*.75);c+=acc/7.*uExpo*clamp(F*1.55+.10,0.,1.);}}',
 /* 航跡: 船尾から水平線へ伸びる、泡の道 */
 ' if(uDeckOn>0.){float z=-p.y,x=p.x;float wd=8.+z*.030;float lat=x/wd;',
