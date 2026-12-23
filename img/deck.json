@@ -13,7 +13,7 @@
  "decode": "L = v*v*S;  rgb = sum(L[g]*color[g]*weight[g]) * 2*c;  a,b,c hold straight (un-premultiplied) values, composite = rgb*alpha + bg*(1-alpha);  deck-c is stored LINEAR (no sRGB decode)",
  "groups": {
   "lamps": {
-   "S": 2.584179,
+   "S": 2.466132,
    "color": [
     1.7179,
     0.8589,
@@ -21,7 +21,7 @@
    ]
   },
   "flood": {
-   "S": 0.259278,
+   "S": 0.282205,
    "color": [
     1.5091,
     0.9054,
@@ -29,7 +29,7 @@
    ]
   },
   "string": {
-   "S": 0.247761,
+   "S": 0.266356,
    "color": [
     1.6499,
     0.8744,
@@ -37,7 +37,7 @@
    ]
   },
   "night": {
-   "S": 0.010741,
+   "S": 0.0114,
    "color": [
     0.5907,
     1.0239,
@@ -45,7 +45,7 @@
    ]
   },
   "stern": {
-   "S": 0.001368,
+   "S": 0.02,
    "color": [
     0.8475,
     1.0307,

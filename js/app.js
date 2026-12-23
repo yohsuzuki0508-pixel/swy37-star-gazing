@@ -218,7 +218,7 @@ var tx=$('wTx'),nm=$('wNm'),ghosts=['Do you remember…','I never told you this,
 function openWrite(edit){
   if(!cur)return;st='write';act(false);var h=HOLD;if(h&&!h.closing){h.closing=1e-6;h.fadeOnly=1}
   slowTo=.35;L.dimTo=1;snd('scene','write');$('top').classList.add('low');
-  $('wTo').textContent='To '+cur.name;$('wQ').textContent='\u201C'+cur.quote.replace(/\s+/g,' ')+'\u201D';if(!edit)tx.value=drafts[cur.name]||'';nm.value=nm.value||(cur.back?LETTER.to:'')||store('me')||'';
+  $('wTo').textContent='To '+cur.name;$('wQ').textContent='\u201C'+cur.quote.replace(/\s+/g,' ').replace(/\u201C/g,'\u2018').replace(/\u201D/g,'\u2019')+'\u201D';if(!edit)tx.value=drafts[cur.name]||'';nm.value=nm.value||(cur.back?LETTER.to:'')||store('me')||'';
   var w=$('write');w.classList.remove('go');w.hidden=false;void w.offsetWidth;w.classList.add('on');grow();ghost();valid();try{tx.focus({preventScroll:true})}catch(e){}fitVV()}
 function closeWrite(){var w=$('write');w.classList.remove('on','kb','kb-s');try{document.activeElement&&document.activeElement.blur()}catch(e){}setTimeout(function(){if(!w.classList.contains('on'))w.hidden=true},720)}
 function cancelWrite(){drafts[cur.name]=tx.value;closeWrite();L.dimTo=0;L.hole=null;slowTo=1;snd('release');snd('scene','stars');$('top').classList.remove('low');st='sky';nextAt=T+1.2}
@@ -251,7 +251,7 @@ var MINE=null;
 function drawCard(o){
   var cw=1080,ch=1350,sv={W:S.W,H:S.H,d:S.dpr,q:S.q,v:Object.assign({},S.view)};
   S.resize(cw/2,ch/2,2,1);var fov=70,py=o.p?o.p.star.yaw:0,pa=o.p?o.p.star.alt:36,hf=Math.atan(Math.tan(35*D2R)*.8)*R2D,pitch=clamp(pa-24,14.5,22.5),yaw=clamp(py*.62,-46,46);if(Math.abs(py-yaw)>hf*.72)yaw=py-Math.sign(py)*hf*.6;
-  if(yaw>-37&&yaw<4)yaw=py>4-hf*.85?4:-37;                 /* 旗竿(-17度)が、言葉に重ならない向きへ */
+  if(yaw>-43&&yaw<9)yaw=py>9-hf*.88?9:-43;                 /* 旗竿(-17度)が、言葉に重ならない向きへ */
   Object.assign(S.view,{yaw:yaw,pitch:pitch,roll:0,fov:fov,swR:0,swP:0});S.setCam();S.begin();
   var sp=o.p?S.toScr(o.p.star.w):null;if(sp){S.point(sp[0],sp[1],1.8,1,.84,.58,4);S.point(sp[0],sp[1],6,1,.7,.4,.14)}
   render({fade:1,dim:0,hole:null,cardMode:1});
@@ -289,7 +289,7 @@ function cardDust(max){var im=$('cImg'),b=im.getBoundingClientRect(),w=300,h=375
   for(j=0;j<h*.9;j++)for(i=0;i<w;i++){k=(j*w+i)*4;if(d[k]*.5+d[k+1]*.4+d[k+2]*.1>118)A.push([b.left+(i+Math.random())/w*b.width,b.top+(j+Math.random())/h*b.height])}
   for(i=A.length-1;i>0;i--){j=Math.random()*(i+1)|0;k=A[i];A[i]=A[j];A[j]=k}return A.length>40?A.slice(0,max):null}
 function leave(msg){var k=$('card');k.classList.add('away');setTimeout(function(){k.classList.remove('on');k.hidden=true;k.classList.remove('away')},1100);snd('send');
-  var A=cardDust(phone?3800:7500);
+  var A=cardDust(phone?3800:7500);mets=[];flying={};streaks=[];
   var p=LET.p;if(p&&wrote.indexOf(p.id)<0){wrote.push(p.id);store('wrote',wrote)}drafts[LET.to]='';tx.value='';pv='';L.dimTo=0;L.hole=null;slowTo=1;st='sky';nextAt=T+9;waveAt=T+22;
   var to=p?starScr(p):[W*.5,-30],land=function(){if(p){p.lit=1;p.flash=1;p.la=1;p.laT=T+5;snd('name',p.id)}burst(to[0],to[1],36,[1,.86,.6],80)};
   if(A)gathers.push({g:S.makeGather(A),k:0,d:2.3,to:to,col:[1,.86,.62],fin:land});else at(1.6,land);at(1.7,function(){toast(msg,4200)});
@@ -345,12 +345,15 @@ $('bSnd').addEventListener('click',function(){muted=!muted;store('mute',muted);s
 function A3(c,k){return[c[0]*k,c[1]*k,c[2]*k]}
 var CFG={lamp:.075,flood:.17,str:.40,night:2.6,stern:4.5,spill:.085,ship:.27};
 function deckOpt(card){if(!deckJ)return null;var G=deckJ.groups;function c(g,k){var z=G[g];return A3(z.color,z.S*k)}
-  var on=card?0:1;return{lamp:c('lamps',CFG.lamp*L.lamps*on),flood:c('flood',CFG.flood*L.flood*on),string:c('string',CFG.str*L.str*on),night:c('night',CFG.night*(card?1.1:(.55+.45*L.sky)*(1-.8*Math.max(L.lamps,L.flood,L.str*.6)))),stern:c('stern',CFG.stern),spill:A3([1,.72,.44],CFG.spill*(L.flood*.55+L.lamps*.25+L.str*.2)*on+.004)}}
+  var on=card?0:1;return{lamp:c('lamps',CFG.lamp*L.lamps*on),flood:c('flood',CFG.flood*L.flood*on),string:c('string',CFG.str*L.str*on),night:c('night',CFG.night*(card?1.1:(.55+.45*L.sky)*(1-.8*Math.max(L.lamps,L.flood,L.str*.6)))),stern:c('stern',CFG.stern*(card?.13:.62-.34*sm(1.6,6.5,L.lim))),spill:A3([1,.72,.44],CFG.spill*(L.flood*.55+L.lamps*.25+L.str*.2)*on+.004)}}
 function render(o){
   var g=L.mode!=='deck',c=o.cardMode;
   S.draw({t:T,seaT:simT,adv:g?0:adv,eye:g?9:15,sky:c?1:L.sky,mw:c?.022:L.mw,lim:c?9:L.lim,starGain:.95,starPx:c?1.15:(mob?.95:1),bloom:.32,bloomTh:.12,exposure:L.expo+(L.flash||0)*1.6,fade:o.fade,vig:c?.55:.75,dim:o.dim,hole:o.hole,
     ship:g?ship:null,shipGain:CFG.ship,deck:g?null:deckOpt(c),deckA:c?1:L.da,texts:o.texts,gathers:o.gathers,grainT:T})}
-function drawBulbs(){if(!deckJ||L.str<.004)return;var B=deckJ.string,n=B.length;for(var i=0;i<n;i++){var b=B[i],d=Math.hypot(b[0],b[1],b[2]),s=S.toScr([b[0]/d,b[1]/d,b[2]/d],true);if(!s||s[0]<-40||s[0]>W+40||s[1]<-40||s[1]>H+40)continue;
+/* 船尾灯: 航海中は消えない、最後の一つ。消灯のあと、にじんで残る */
+function drawStern(){var b=deckJ&&deckJ.sternLight;if(!b)return;var d=Math.hypot(b[0],b[1],b[2]),s=S.toScr([b[0]/d,b[1]/d,b[2]/d],true);if(!s)return;var z=H*.030/d/S.tan,k=L.da*L.da*(1-.55*L.dim)*(1-.82*sm(1.6,6.5,L.lim))*(.97+.03*Math.sin(T*1.7));
+  S.point(s[0],s[1],z*.42,1,.88,.70,.95*k);S.point(s[0],s[1],z*1.9,1,.76,.50,.045*k)}
+function drawBulbs(){drawStern();if(!deckJ||L.str<.004)return;var B=deckJ.string,n=B.length;for(var i=0;i<n;i++){var b=B[i],d=Math.hypot(b[0],b[1],b[2]),s=S.toScr([b[0]/d,b[1]/d,b[2]/d],true);if(!s||s[0]<-40||s[0]>W+40||s[1]<-40||s[1]>H+40)continue;
     var z=clamp(H*.030/d/S.tan,.55,3.4),k=L.str*(.92+.08*Math.sin(T*2.3+i*1.7));S.point(s[0],s[1],z*.8,1,.72,.40,3.4*k);S.point(s[0],s[1],z*3.2,1,.55,.22,.06*k)}
   var R=[];for(i=0;i<n;i++){b=B[i];d=Math.hypot(b[0],b[1],b[2]);s=S.toScr([b[0]/d,(b[1]+.10)/d,b[2]/d],true);if(s)R.push([s[0],s[1],.8,.5,.36,.2,.07*L.str]);else if(R.length>1){S.ribbon(R);R=[]}else R=[]}if(R.length>1)S.ribbon(R)}
 function ease(k,to,v,dt){L[k]+=(to-L[k])*(1-Math.exp(-dt*v))}
