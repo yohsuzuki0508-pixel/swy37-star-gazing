@@ -97,7 +97,7 @@ function drawTail(m,a,al,k,col,w){ /* 頭から尾へ: 白 → 青緑 → 藍。
 function stepMets(dt,rdt){
   for(var i=mets.length-1;i>=0;i--){var m=mets[i];m.a+=m.v*dt*(1+.0*m.u);m.u=(m.a-m.a0)/(m.a1-m.a0);
     if(m.u>=1){mets.splice(i,1);delete flying[m.p.id];continue}
-    var h=onPath(m,m.a),s=S.toScr(h),f=Math.min(sm(0,.10,m.u),1-sm(.80,1,m.u))*L.mets;if(s&&HOLD&&!HOLD.closing){var hc=HOLD.C,inn=s[0]>hc.x0-60&&s[0]<hc.x1+60&&s[1]>hc.y0-40&&s[1]<hc.y1+90;m.h=(m.h==null?1:m.h)+((inn?.0:1)-(m.h==null?1:m.h))*(1-Math.exp(-rdt*4))}else m.h=m.h==null?1:m.h+(1-m.h)*(1-Math.exp(-rdt*2));f*=m.h;m.f=f;m.s=s;if(!s)continue;
+    var h=onPath(m,m.a),s=S.toScr(h),f=Math.min(sm(0,.10,m.u),1-sm(.80,1,m.u))*L.mets;if(s&&HOLD&&!HOLD.closing){var hc=HOLD.C,inn=s[0]>hc.x0-60&&s[0]<hc.x1+60&&s[1]>hc.y0-40&&s[1]<hc.y1+Math.max(90,W*.3*(mob?1:0));m.h=(m.h==null?1:m.h)+((inn?.0:1)-(m.h==null?1:m.h))*(1-Math.exp(-rdt*4))}else m.h=m.h==null?1:m.h+(1-m.h)*(1-Math.exp(-rdt*2));f*=m.h;m.f=f;m.s=s;if(!s)continue;
     drawTail(m,m.a,f*1.15*m.big,m.big,m.col,1.15*m.big*(mob?1:1.12));
     var b=m.big;S.point(s[0],s[1],1.25*b,m.col[0]*1.1,m.col[1],m.col[2]*.9,3.6*f*b);S.point(s[0],s[1],4.2*b,m.col[0],m.col[1]*.8,m.col[2]*.55,.13*f*b);
     if(dt>0&&Math.random()<dt*34*f){var p=S.toScr(onPath(m,m.a-Math.random()*.02))||s;spark(p[0],p[1],(Math.random()-.5)*16,6+Math.random()*16,.5+Math.random()*.8,.5+Math.random()*.5,m.col,1.2)}
@@ -105,8 +105,9 @@ function stepMets(dt,rdt){
   }
   for(i=streaks.length-1;i>=0;i--){var r=streaks[i];if(T<r.at&&!r.on)continue;r.on=1;if(!r.end){r.a+=r.v*dt;if(r.a>=r.a1){r.a=r.a1;r.end=1e-6}}else r.end+=dt;
     var fa=r.end?1-sm(0,.42,r.end):1;if(fa<=0){streaks.splice(i,1);continue}
+    var hs=S.toScr(onPath(r,r.a)),C2=HOLD&&!HOLD.closing&&HOLD.C,cut=C2&&hs&&hs[0]>C2.x0-60&&hs[0]<C2.x1+60&&hs[1]>C2.y0-40&&hs[1]<C2.y1+W*.42;r.h=r.h==null?1:r.h;r.h+=((cut?0:1)-r.h)*(1-Math.exp(-rdt*(cut?4:2)));fa*=r.h;   /* 言葉の後ろに止まったものは、薄れて道をあける */
     var fu=(r.a-r.a0)/(r.a1-r.a0);drawTail({t:r.t,a0:r.a0,tl:13*D2R},r.a,r.k*fa*sm(0,.18,fu)*.95,1,[1,.96,.9],.72);
-    if(!r.end){var z=S.toScr(onPath(r,r.a));if(z)S.point(z[0],z[1],.95,1,.97,.92,2.4*r.k*sm(0,.2,fu)*(1-sm(.82,1,fu)*.8))}}
+    if(!r.end){var z=hs;if(z)S.point(z[0],z[1],.95,1,.97,.92,2.4*r.h*r.k*sm(0,.2,fu)*(1-sm(.82,1,fu)*.8))}}
 }
 /* ---------- 光の粒 ---------- */
 function spark(x,y,vx,vy,life,size,col,b,g){if(sparks.length>520)sparks.shift();sparks.push({x:x,y:y,vx:vx,vy:vy,t:0,l:life,s:size,c:col,b:b||1,g:g==null?10:g,p:Math.random()*6.28})}
@@ -145,7 +146,11 @@ function hold(o){
   me.relayout();HOLD=me;L.dimTo=1;slowTo=0;snd('scene','held');$('top').classList.add('low');cap(null);
   $('live').textContent=(o.pre?o.pre+' ':'')+o.name+(o.placeTx?', '+o.placeTx:'')+'. '+o.text;
   return me}
-function stepHold(dt){var h=HOLD;if(!h)return;h.rt+=dt;var C=h.C,tau=h.rt,o=h.o,lead=o.lead,pen;
+/* 旗竿(-17度)が言葉の後ろを横切るなら、書き始めに視線を少しだけ振って外へ逃がす。振る角度は、いちばん小さく済む側 */
+function overStaff(C,yaw){var P0=cam.tp*D2R,tv=S.tan,th=S.tan*W/H;for(var a=-4;a<=23;a+=1){var p=a*D2R,q=(-17-yaw)*D2R,z=Math.cos(p)*Math.cos(q)*Math.cos(P0)+Math.sin(p)*Math.sin(P0);if(z<=.05)continue;
+  var x=W/2+W/2*Math.cos(p)*Math.sin(q)/z/th,y=H/2-H/2*(Math.sin(p)*Math.cos(P0)-Math.cos(p)*Math.cos(q)*Math.sin(P0))/z/tv;if(x>C.x0-(mob?14:34)&&x<C.x1+(mob?14:34)&&y>C.y0-20&&y<C.y1+20)return true}return false}
+function clearStaff(C){var y=cam.ty;if(!overStaff(C,y))return;for(var d=.5;d<=18;d+=.5)for(var k=1;k>=-1;k-=2)if(Math.abs(y+k*d)<66&&!overStaff(C,y+k*d)){cam.ty=y+k*d;cam.slow=.55;return}}
+function stepHold(dt){var h=HOLD;if(!h)return;h.rt+=dt;var C=h.C,tau=h.rt,o=h.o,lead=o.lead,pen;if(!h.turned&&!h.closing&&tau>lead*.8){h.turned=1;if(!drag)clearStaff(C)}if(h.closing&&h.turned===1){h.turned=2;cam.slow=null}
   L.hole=[C.cx,C.cy,Math.max((C.x1-C.x0)*.62,W*.30),Math.max((C.y1-C.y0)*.72,90)];
   if(!h.closing){
     if(tau<lead){ /* 捕まえた場所で一拍、強く光ってから、書き出しへ弧を描いて飛ぶ */
