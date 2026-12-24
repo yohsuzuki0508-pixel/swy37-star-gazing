@@ -1,0 +1,83 @@
+/* カードに直接書く画面。大きさと位置は js/card.js が決める。ボタンの見た目(.pill .quiet)は style.css */
+.ed{position:fixed;z-index:9;left:0;right:0;top:0;height:100%;overflow:hidden;overflow:clip;opacity:0;transition:opacity .55s ease;pointer-events:none}
+.ed.on{opacity:1;pointer-events:auto}
+.ed::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(4,7,13,.46),rgba(4,7,13,.82))}
+.ed-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.2vh,20px);padding:calc(var(--sat) + 14px) 20px calc(var(--sab) + 12px)}
+.ed-q,.ed-ui{position:relative;z-index:1}   /* カードの影が、ボタンや引用を暗くしないように */
+.ed-q{flex:none;max-width:min(34em,calc(100vw - 108px));font-size:14.5px;line-height:1.5;text-align:center;color:rgba(255,243,226,.76);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;text-shadow:0 0 12px rgba(4,7,13,.8)}
+
+/* カード */
+.ed-box{position:relative;flex:none;border-radius:8px;overflow:hidden;overflow:clip;background:#070c16;box-shadow:0 0 0 1px rgba(255,236,208,.18),0 26px 80px rgba(0,0,0,.55),0 0 100px rgba(255,205,140,.13)}
+.ed-rise,.ed-sl{position:absolute;inset:0}
+.ed-sl{transition:transform .28s var(--ease)}
+.ed-card{position:absolute;left:0;top:0;width:540px;height:675px;transform-origin:0 0;cursor:text;text-align:center;-webkit-text-size-adjust:none;text-size-adjust:none}
+.ed-card>*{position:absolute}
+.ed-bk,.ed-fx,.ed-gr{left:0;top:0;width:540px;height:675px;pointer-events:none}
+.ed-bk{display:block}
+.ed-to,.ed-nm,.ed-cp{left:0;right:0;white-space:nowrap;pointer-events:none}
+.ed-to{color:#ffe8ca;text-shadow:0 0 3.5px rgba(6,10,20,.55),0 0 18px rgba(255,196,120,.3)}
+.ed-nm{color:#fffaf2;text-shadow:0 0 3.5px rgba(6,10,20,.55),0 0 18px rgba(255,196,120,.42)}
+.ed-cp{color:rgba(255,240,220,.78);text-shadow:0 0 5px rgba(6,10,20,.8)}
+.ed-tx,.ed-ln,.ed-pr{overflow-wrap:break-word;white-space:pre-wrap;letter-spacing:0;font-kerning:auto}
+.ed-tx,.ed-ln{color:#fff3e2;text-shadow:0 0 3.5px rgba(6,10,20,.55),0 0 18px rgba(255,196,120,.30)}
+.ed-tx{display:block;left:var(--x);width:var(--w);margin:0;padding:0;resize:none;overflow:hidden;text-align:center;caret-color:#ffd59a;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+.ed-tx::placeholder{color:rgba(255,243,226,.58);opacity:1}
+.ed.pad .ed-tx{left:calc(var(--x) - 3px);width:calc(var(--w) + 6px)}
+.ed-ln{left:0;right:0;pointer-events:none}.ed-ln p{margin:0 auto}
+.ed.live .ed-ln{visibility:hidden}.ed:not(.live) .ed-tx{color:transparent;text-shadow:none;-webkit-text-fill-color:transparent}
+.ed-pr{left:59px;top:240px;visibility:hidden;pointer-events:none}
+.ed-sg{left:59px;width:422px;height:56px;display:flex;justify-content:center;white-space:nowrap;color:#ffe3bb;cursor:text;text-shadow:0 0 3.5px rgba(6,10,20,.55),0 0 18px rgba(255,196,120,.5)}
+.ed-in-nm{height:56px;max-width:396px;text-align:left;text-shadow:inherit;caret-color:#ffd59a;user-select:text;-webkit-user-select:text;touch-action:manipulation;background:linear-gradient(rgba(255,227,187,.0),rgba(255,227,187,.0)) no-repeat 0 calc(50% + 14px)/100% 1px;transition:background .3s}
+.ed-in-nm::placeholder{color:rgba(255,227,187,.62);opacity:1}
+.ed-sg.no .ed-in-nm,.ed-in-nm:focus{background-image:linear-gradient(rgba(255,227,187,.55),rgba(255,227,187,.55))}
+.ed.ask .ed-sg.no .ed-in-nm{background-image:linear-gradient(#ffd59a,#ffd59a)}
+.ed-tx:focus,.ed-tx:focus-visible,.ed-in-nm:focus,.ed-in-nm:focus-visible{outline:none}
+
+/* 下に出すものは一度に一つ。白紙なら書き出しの例、書き始めたら送るボタン */
+.ed-ui{flex:none;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:100%;max-width:720px}
+.ed-st,.ed-go{grid-area:1/1;transition:opacity .35s ease}
+.ed-st{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:8px}
+.ed-st button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;font-size:15px;color:rgba(255,243,226,.92);background:rgba(10,18,32,.5);box-shadow:inset 0 0 0 1px rgba(255,236,208,.32);transition:background .25s,box-shadow .25s}
+.ed-st button:hover{background:rgba(255,233,203,.12);box-shadow:inset 0 0 0 1px rgba(255,236,208,.6)}
+.ed-go{display:flex;flex-direction:column;align-items:center;opacity:0;visibility:hidden;max-width:100%}
+.ed.has .ed-st{opacity:0;visibility:hidden}.ed.has .ed-go{opacity:1;visibility:visible}
+.ed-go .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-row{display:flex;gap:4px;margin-top:2px}
+.ed-n{font-size:13px;line-height:1.5;min-height:1.5em;text-align:center;color:rgba(255,243,226,.70);text-wrap:balance;text-shadow:0 0 12px rgba(4,7,13,.8)}
+.ed.ask .ed-n{color:#ffd59a}
+
+.ed-x{position:absolute;top:calc(var(--sat) + 4px);right:max(8px,env(safe-area-inset-right));width:48px;height:48px}
+.ed-x::before,.ed-x::after{content:"";position:absolute;left:15px;right:15px;top:50%;height:1px;background:rgba(255,243,226,.85);transform:rotate(45deg)}.ed-x::after{transform:rotate(-45deg)}
+
+/* 文字を打っている間 */
+.ed.kb .ed-in{justify-content:flex-start;gap:8px;padding:calc(var(--sat) + 4px) 12px 8px}
+.ed.kb .ed-q{min-height:40px;max-width:calc(100vw - 100px);display:block;line-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.ed.kb .ed-ui{margin-top:auto}
+.ed.kb .ed-row,.ed.kb:not(.ask) .ed-n{display:none}
+.ed.kb.ask .ed-n{order:-1;margin-bottom:4px}
+.ed.kb .ed-go .pill{min-height:46px;font-size:16px}
+.ed.kb .ed-st{flex-wrap:nowrap;justify-content:safe center;width:100vw;margin:0 calc(50% - 50vw);padding:1px 14px;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none}.ed-st::-webkit-scrollbar{display:none}
+@media (max-width:359px){.ed:not(.side) .ed-st{flex-wrap:nowrap;justify-content:safe center;width:100vw;margin:0 calc(50% - 50vw);padding:1px 14px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.ed-in{padding-left:16px;padding-right:16px}}
+
+/* 横向きのスマホ: カードの隣に置く */
+.ed.side .ed-in{display:grid;grid-template-columns:auto minmax(0,300px);grid-template-rows:auto auto;grid-template-areas:"b q" "b u";align-content:center;justify-content:center;align-items:center;gap:10px clamp(16px,4vw,40px);padding:10px max(56px,env(safe-area-inset-right)) calc(var(--sab) + 10px) max(16px,env(safe-area-inset-left))}
+.ed.side .ed-box{grid-area:b}.ed.side .ed-q{grid-area:q;align-self:end;max-width:none;-webkit-line-clamp:3}.ed.side .ed-ui{grid-area:u;align-self:start}
+.ed.side.kb .ed-in{padding-top:6px;padding-bottom:6px;gap:4px 14px}.ed.side.kb .ed-q{min-height:0;line-height:1.5}.ed.side.kb .ed-ui{margin-top:0}.ed.side.kb .ed-st{width:100%;margin:0;padding:1px;justify-content:flex-start}
+
+/* ひらく: 相手の星のある所から光が広がり、カードになる */
+.ed-glow{position:absolute;left:50%;top:12%;width:120px;height:120px;margin:-60px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,246,228,1),rgba(255,214,150,.6) 22%,rgba(255,196,120,.18) 48%,rgba(255,196,120,0) 70%)}
+.ed.on .ed-rise{animation:edRise .95s cubic-bezier(.3,.75,.2,1) backwards}
+.ed.on .ed-glow{animation:edGlow 1s ease-out}
+.ed.on .ed-box{animation:edBox .8s ease backwards}
+.ed.on .ed-q,.ed.on .ed-ui,.ed.on .ed-x{animation:edIn .6s ease .35s backwards}
+@keyframes edRise{0%{clip-path:circle(0% at 50% 12%);filter:brightness(4) blur(7px)}55%{filter:brightness(1.7) blur(1.5px)}99%{clip-path:circle(125% at 50% 12%)}100%{clip-path:none;filter:none}}
+@keyframes edGlow{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(9)}}
+@keyframes edBox{from{background:rgba(7,12,22,0);box-shadow:0 0 0 1px rgba(255,236,208,0),0 26px 80px rgba(0,0,0,0),0 0 100px rgba(255,205,140,0)}}
+@keyframes edIn{from{opacity:0}}
+
+/* 送った後: 絵は光にほどける(粒は app.js が空に描く) */
+.ed.away{pointer-events:none}.ed.away::before{opacity:0;transition:opacity .6s ease}
+.ed.away .ed-box{opacity:0;transform:scale(1.012);filter:brightness(1.9) blur(7px);transition:transform .9s ease-out,opacity .6s ease .06s,filter .6s ease}
+.ed.away .ed-q,.ed.away .ed-ui,.ed.away .ed-x{opacity:0;transition:opacity .28s ease;animation:none}
+
+@media (prefers-reduced-motion:reduce){.ed.on .ed-rise,.ed.on .ed-glow,.ed.on .ed-box,.ed.on .ed-q,.ed.on .ed-ui,.ed.on .ed-x{animation:none}.ed-sl{transition:none}.ed.away .ed-box{transform:none}}

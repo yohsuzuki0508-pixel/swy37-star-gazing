@@ -59,41 +59,18 @@ button{cursor:pointer;touch-action:manipulation}
 .act{position:fixed;z-index:6;left:0;right:0;bottom:calc(var(--sab) + clamp(18px,4.2vh,48px));display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transform:translateY(8px);transition:opacity .8s ease,transform .9s var(--ease);pointer-events:none}
 .act.on{opacity:1;transform:none;pointer-events:auto}
 
-/* その場で書く。文字がそのまま空に置かれて見えるように、枠を作らない */
-.write{position:fixed;z-index:8;left:0;right:0;top:var(--vt);height:var(--vh);display:flex;opacity:0;transition:opacity .7s ease;pointer-events:none;overflow:hidden}
-.write.on{opacity:1;pointer-events:auto}
-.write-in{width:min(100%,680px);margin:auto;padding:calc(var(--sat) + 18px) 26px calc(var(--sab) + 16px);display:flex;flex-direction:column;align-items:center;text-align:center;max-height:100%}
-.w-to{font-weight:300;font-size:clamp(28px,3.4vw,44px);line-height:1.25}
-.w-q{margin-top:8px;font-size:14px;line-height:1.55;color:var(--dim);max-width:30em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
-.w-field{position:relative;width:100%;margin:clamp(14px,3.6vh,38px) 0 clamp(8px,2vh,20px);min-height:0;flex:0 1 auto;display:flex}
-.w-field textarea,.w-mir,.w-gh{width:100%;font-weight:400;font-size:clamp(20px,2vw,26px);line-height:1.6;letter-spacing:0;text-align:center;padding:4px 2px;overflow-wrap:break-word;white-space:pre-wrap}
-.w-field textarea{display:block;resize:none;overflow-y:auto;caret-color:#ffd9a0;text-shadow:0 0 18px rgba(255,214,150,.55),0 0 3px rgba(255,236,208,.35);max-height:46vh;touch-action:pan-y;user-select:text;-webkit-user-select:text}
-.w-mir{position:absolute;inset:0;visibility:hidden;pointer-events:none}
-.w-gh{position:absolute;inset:0;color:rgba(255,243,226,.42);pointer-events:none;transition:opacity .8s ease;opacity:0}
-.w-gh.on{opacity:1}
-.w-fr{display:flex;align-items:baseline;justify-content:center;gap:10px;font-size:16px;color:var(--dim)}
-.w-fr input{width:9.5em;min-height:44px;font-size:18px;color:var(--ink);border-bottom:1px solid var(--line);text-align:center;transition:border-color .3s;user-select:text;-webkit-user-select:text;touch-action:auto}
-.w-fr input::placeholder{color:rgba(255,243,226,.42)}
-.w-fr input:focus,.w-fr input:focus-visible{outline:none;border-color:#ffd9a0}.w-field textarea:focus,.w-field textarea:focus-visible{outline:none}
-.w-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:clamp(12px,3vh,30px)}
-.write.go .w-row,.write.go .w-fr,.write.go .w-q,.write.go .w-to,.write.go .w-field{opacity:0;transition:opacity .35s ease}
+/* 国の帯。甲板の手すりの下に、行き先の札のように並ぶ */
+.cty{position:fixed;z-index:5;left:0;right:0;bottom:calc(var(--sab) + 4px);display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;padding:0 max(18px,env(safe-area-inset-left));opacity:0;transform:translateY(6px);transition:opacity .7s ease,transform .8s var(--ease);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+.cty::-webkit-scrollbar{display:none}
+.cty.on{opacity:1;transform:none;pointer-events:auto}
+.cty::before,.cty::after{content:"";margin:auto}
+.cty button{position:relative;flex:none;min-height:48px;padding:0 11px;font-size:14.5px;font-weight:500;letter-spacing:.01em;white-space:nowrap;color:rgba(255,243,226,.72);text-shadow:0 0 8px rgba(4,7,13,.9),0 1px 2px rgba(4,7,13,.8);transition:color .3s}
+.cty button:hover{color:var(--ink)}
+.cty button::after{content:"";position:absolute;left:50%;bottom:8px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--c);box-shadow:0 0 9px 1px var(--c);transform:scale(0);transition:transform .45s var(--ease)}
+.cty button[aria-pressed=true]{color:#fff}.cty button[aria-pressed=true]::after{transform:none}
 
-/* カード */
-.card,.list{position:fixed;z-index:9;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none}
-.card.on,.list.on{opacity:1;pointer-events:auto}
-.card::before,.list::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(4,7,13,.38),rgba(4,7,13,.80))}
-.c-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.6vh,26px);padding:calc(var(--sat) + 20px) 22px calc(var(--sab) + 14px)}
-.c-pic{height:min(62vh,calc((100vw - 56px)*1.25),760px);aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:#070c16;box-shadow:0 0 0 1px rgba(255,236,208,.16),0 30px 90px rgba(0,0,0,.6),0 0 110px rgba(255,205,140,.14);transform:scale(.04);opacity:0;transition:transform 1.25s cubic-bezier(.2,.9,.22,1),opacity .5s ease,filter 1.4s ease;filter:brightness(3.4) blur(6px);will-change:transform}
-.card.on .c-pic{transform:none;opacity:1;filter:none}
-.card.on.away{pointer-events:none}.card.away::before{opacity:0;transition:opacity .6s ease}
-.card.on.away .c-pic{transform:scale(1.012);opacity:0;filter:brightness(1.9) blur(7px);transition:transform .9s ease-out,opacity .6s ease .06s,filter .6s ease}
-.card.on.away .c-ui,.card.on.away .c-x{opacity:0;transition:opacity .28s ease 0s}
-.c-pic img{width:100%;height:100%;display:block;object-fit:cover;user-select:auto;-webkit-touch-callout:default}
-.c-ui{display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transition:opacity .8s ease}
-.card.on .c-ui{opacity:1;transition-delay:.7s}
-.c-s{font-size:16px;line-height:1.5;margin-bottom:12px;text-wrap:balance;max-width:26em}
-.c-row{display:flex;gap:2px;margin-top:4px}
-.c-n{font-size:12.5px;line-height:1.55;color:var(--dim);max-width:28em;text-wrap:balance;min-height:1.55em}
+/* 閉じる印 */
+.list{position:fixed;z-index:9;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none}.list.on{opacity:1;pointer-events:auto}.list::before{content:"";position:absolute;inset:0}
 .c-x{position:absolute;top:calc(var(--sat) + 8px);right:max(12px,env(safe-area-inset-right));width:48px;height:48px}
 .c-x::before,.c-x::after{content:"";position:absolute;left:15px;right:15px;top:50%;height:1px;background:rgba(255,243,226,.8);transform:rotate(45deg)}.c-x::after{transform:rotate(-45deg)}
 
@@ -109,7 +86,7 @@ button{cursor:pointer;touch-action:manipulation}
 .l-c button.w{color:#ffd59a}
 @media (min-width:760px){.l-c{grid-template-columns:190px 1fr;gap:20px}.l-c h3{padding-top:11px}}
 
-.toast{position:fixed;z-index:10;left:0;right:0;bottom:calc(var(--sab) + clamp(80px,16vh,160px));padding:0 30px;text-align:center;font-weight:300;font-size:clamp(18px,1.7vw,24px);line-height:1.6;text-wrap:balance;opacity:0;transition:opacity 1s ease;pointer-events:none;text-shadow:0 0 20px rgba(4,7,13,.9)}
+.toast{position:fixed;z-index:10;left:0;right:0;bottom:calc(var(--sab) + 62px);padding:0 30px;text-align:center;font-weight:300;font-size:clamp(18px,1.7vw,24px);line-height:1.6;text-wrap:balance;opacity:0;transition:opacity 1s ease;pointer-events:none;text-shadow:0 0 20px rgba(4,7,13,.9)}
 .toast.on{opacity:1}
 .nogl{position:fixed;inset:auto 24px 24px;text-align:center;font-size:15px}.nogl a{color:#ffd9a0}
 
@@ -117,23 +94,15 @@ button{cursor:pointer;touch-action:manipulation}
 @media (max-height:480px){
   .gate{padding-top:calc(var(--sat) + 22px);padding-bottom:calc(var(--sab) + 12px)}.gate-t{font-size:40px;margin:.05em 0 .1em}.enter i{height:18px}.enter{gap:6px}
   .act{flex-direction:row;justify-content:center;bottom:calc(var(--sab) + 10px)}.pill{min-height:44px;font-size:15.5px;padding:0 22px}
-  .c-in{flex-direction:row;gap:30px}.c-pic{height:calc(100vh - 44px)}.c-ui{max-width:320px}
-  .w-to{font-size:22px}.w-q{-webkit-line-clamp:1;margin-top:2px}.w-field{margin:6px 0 2px}.w-field textarea,.w-mir,.w-gh{font-size:18px}.w-row{margin-top:4px}.write-in{padding-top:6px;padding-bottom:6px}
   .cap{top:16%}
 }
-/* 文字を打っている間(キーボードで画面が狭い) */
-.write.kb .write-in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto minmax(0,auto) auto;align-items:center;margin:0 auto;padding:calc(var(--sat) + 8px) 20px 8px;row-gap:2px}
-.write.kb .w-row{display:contents}.write.kb #wX{grid-area:1/1/2/5;justify-self:start;margin:0;padding-left:2px;padding-right:8px}.write.kb .w-to{grid-area:1/4/2/10;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.write.kb .w-q{grid-area:2/1/3/13;justify-self:center;-webkit-line-clamp:1;margin:0}.write.kb .w-field{grid-area:3/1/4/13;margin:6px 0}.write.kb .w-field textarea{max-height:calc(var(--vh) - 166px)}
-.write.kb .w-fr{grid-area:4/1/5/7;justify-content:flex-start;gap:8px;padding-right:14px}.write.kb .w-fr input{width:100%;min-width:0;text-align:left}.write.kb #wGo{grid-area:4/7/5/13;justify-self:end;margin:0;white-space:nowrap}
-.write.kb-s .w-q{display:none}.write.kb-s .w-field{margin:2px 0}.write.kb-s .w-field textarea{max-height:calc(var(--vh) - 122px)}.write.kb-s .write-in{padding-top:4px;padding-bottom:4px;row-gap:0}
-@media (prefers-reduced-motion:reduce){.enter i::after{animation:none;transform:none;opacity:.5}.gate-h>*{transform:none}.c-pic{transform:none;filter:brightness(1.6)}}
+@media (prefers-reduced-motion:reduce){.enter i::after{animation:none;transform:none;opacity:.5}.gate-h>*{transform:none}}
 
 /* iPhone の Safari は、上下の端にある要素の色で自分の帯を塗る。空と海の色を渡して、画面の外まで夜が続くようにする */
 .edge{position:fixed;left:0;right:0;height:12px;z-index:0;pointer-events:none}.edge-t{top:0;background:#0d1524}.edge-b{bottom:0;background:#070d17}
 
 .gate-t{overflow-wrap:anywhere}
-@media (max-height:430px) and (orientation:landscape){.cap:not(.tip):not(.coda){padding-left:22vw;font-size:19px}}
+@media (max-height:430px) and (orientation:landscape){.toast{top:calc(var(--sat) + 15px);bottom:auto;padding:0 32vw;font-size:16px;text-wrap:nowrap}.cap:not(.tip):not(.coda){padding-left:22vw;font-size:19px}}
 
 /* 絵を出せない端末でも、届いた言葉だけは必ず読めるように */
 .plain .edge,.plain #sky{display:none}.plain{background:linear-gradient(#0a1220,#0d1a30 70%,#070d17)}.plain .nogl{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px;text-align:center}.plain blockquote{margin:0;max-width:24em;white-space:pre-line;font-size:21px;line-height:1.6}.plain blockquote small{display:block;color:var(--dim);font-size:15px;margin:.6em 0}

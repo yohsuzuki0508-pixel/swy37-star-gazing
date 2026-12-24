@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-v="6">
+<html lang="en" data-v="7">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -21,7 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400&family=Nunito:wght@200..700&family=Zen+Maru+Gothic:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/card.css?v=7">
 </head>
 <body class="is-loading">
 <div class="edge edge-t" aria-hidden="true"></div><div class="edge edge-b" aria-hidden="true"></div>
@@ -30,7 +31,7 @@
 <header class="top" id="top" inert>
   <p class="mark">Star Gazing</p>
   <nav class="tools">
-    <button class="tool" id="bFind" type="button"><span id="nAll">176</span> of us</button>
+    <button class="tool" id="bFind" type="button">Find someone</button>
     <button class="tool tool-s" id="bSnd" type="button" aria-pressed="true" aria-label="Sound"><i></i><i></i><i></i><i></i></button>
   </nav>
 </header>
@@ -52,28 +53,7 @@
   <button class="quiet" id="bLet" type="button">Let it go</button>
 </div>
 
-<form class="write" id="write" hidden autocomplete="off">
-  <div class="write-in">
-    <p class="w-to" id="wTo"></p>
-    <p class="w-q" id="wQ"></p>
-    <div class="w-field"><textarea id="wTx" rows="1" maxlength="280" enterkeyhint="enter" aria-label="Your message" spellcheck="true"></textarea><p class="w-gh" id="wGh" aria-hidden="true"></p><div class="w-mir" id="wMir" aria-hidden="true"></div></div>
-    <p class="w-fr"><label for="wNm">from</label><input id="wNm" type="text" maxlength="40" placeholder="your name" autocomplete="given-name" enterkeyhint="done"></p>
-    <div class="w-row"><button class="quiet" id="wX" type="button">Not now</button><button class="pill" id="wGo" type="submit" disabled>Make it a card</button></div>
-  </div>
-</form>
-
-<section class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cS" hidden>
-  <div class="c-in">
-    <figure class="c-pic" id="cPic"><img id="cImg" alt=""></figure>
-    <div class="c-ui">
-      <p class="c-s" id="cS"></p>
-      <button class="pill" id="cGo" type="button"></button>
-      <div class="c-row"><button class="quiet" id="cLink" type="button">Copy link</button><button class="quiet" id="cSave" type="button">Save picture</button><button class="quiet" id="cEdit" type="button">Edit</button></div>
-      <p class="c-n" id="cN"></p>
-    </div>
-  </div>
-  <button class="c-x" id="cX" type="button" aria-label="Close"></button>
-</section>
+<nav class="cty" id="cty" aria-label="Countries" inert></nav>
 
 <section class="list" id="list" role="dialog" aria-modal="true" aria-labelledby="lT" hidden>
   <div class="l-in"><h2 class="l-t" id="lT">Who are you thinking of?</h2><div id="lB"></div></div>
@@ -85,10 +65,11 @@
 <button class="sr" id="bNext" type="button">Catch the next star</button>
 <p class="nogl" id="nogl" hidden>This sky needs a newer browser. <a href="classic.html">Open the simpler version</a></p>
 
-<script src="data/stars.js?v=6"></script>
-<script src="data/people.js?v=6"></script>
-<script src="js/sound.js?v=6"></script>
-<script src="js/sky.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="data/stars.js?v=7"></script>
+<script src="data/people.js?v=7"></script>
+<script src="js/sound.js?v=7"></script>
+<script src="js/sky.js?v=7"></script>
+<script src="js/card.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

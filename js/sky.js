@@ -153,26 +153,31 @@ var WF=HD+NOISE+[
 var SV=HD+[
 'layout(location=0)in vec3 aD;layout(location=1)in vec4 aM;layout(location=2)in vec3 aC;',  /* aM: 等級, 種, 人の番号(-1=なし), 点灯の遅れ */
 'uniform mat3 uE2W,uW2C,uW2S;uniform float uTan,uAsp,uT,uLim,uPx,uGain,uDim;uniform sampler2D uDkA;uniform float uDeckOn;uniform sampler2D uPpl;',
-'uniform float uShipOn;uniform vec4 uShip;uniform float uH;uniform sampler2D uShL;uniform vec4 uHole;uniform vec2 uRes;',
-'out vec4 vC;out float vR;',
+'uniform float uShipOn;uniform vec4 uShip;uniform float uH;uniform sampler2D uShL;uniform vec4 uHole;uniform vec2 uRes;uniform float uPp,uBg;',
+'out vec4 vC;out float vR;out vec2 vP;',
 'float h1(float n){return fract(sin(n)*43758.5453);}',
-'void main(){vec3 w=uE2W*aD;w.y+=.0003/(w.y*8.+.25);vec3 c=uW2C*w;gl_PointSize=1.;gl_Position=vec4(2.,2.,2.,1.);vC=vec4(0.);vR=1.;if(c.z>-.02||w.y<.0012)return;',
+'void main(){vec3 w=uE2W*aD;w.y+=.0003/(w.y*8.+.25);vec3 c=uW2C*w;gl_PointSize=1.;gl_Position=vec4(2.,2.,2.,1.);vC=vec4(0.);vR=1.;vP=vec2(9.,0.);if(c.z>-.02||w.y<.0012)return;',
 ' vec2 q=c.xy/-c.z/uTan/vec2(uAsp,1.);if(abs(q.x)>1.06||abs(q.y)>1.06)return;',
 ' if(uDeckOn>.35){vec3 s=uW2S*w;float yaw=atan(s.x,-s.z)*57.29578,pit=asin(clamp(s.y,-1.,1.))*57.29578;if(pit<34.9){float a=textureLod(uDkA,vec2((yaw+100.)/200.,(35.-pit)/100.),0.).a;if(a>.6)return;}}',
 ' if(uShipOn>0.&&w.z<-.02){float tt=-uShip.x/w.z;vec2 uv=vec2((w.x*tt-uShip.y)/uShip.z+.5,1.-(w.y*tt+uH)/uShip.w);if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.&&textureLod(uShL,uv,0.).a>.5)return;}',
 ' float air=1./(max(w.y,0.)+.045);float ext=exp2(-.17*air);float m=aM.x;',
-' vec4 P=vec4(0.);if(aM.z>=0.)P=texelFetch(uPpl,ivec2(int(aM.z)%64,int(aM.z)/64),0);',  /* 人の星: r=名前がともった明るさ g=言葉を読んだ b=今 */
-' float vis=smoothstep(0.,1.1,uLim-m+aM.w*.7);if(aM.z>=0.)vis=max(vis,P.r);if(vis<=0.)return;',
+' vec4 P=vec4(0.),Q=vec4(1.);bool per=aM.z>=0.;float pp=0.;if(per){ivec2 k=ivec2(int(aM.z)%64,int(aM.z)/64);P=texelFetch(uPpl,k,0);Q=texelFetch(uPpl,k+ivec2(0,8),0);pp=uPp;',  /* 人の星: r=名前がともった明るさ g=言葉を読んだ b=今 a=いま見分けたい度合い / 下半分=国の色 */
+'  m=mix(m,clamp(1.55+.20*m,.9,2.8),pp);ext=mix(ext,1.,.82*pp);}',
+' float vis=smoothstep(0.,1.1,uLim-m+aM.w*.7);if(per)vis=max(max(vis,P.r),pp);if(vis<=0.)return;',
 ' float fl=pow(10.,-.4*(m-2.));float bo=1.+P.r*3.6+P.g*1.8+P.b*9.;',
 ' float tw=1.;{float k=clamp(air*.055,.05,.62);float s=aM.y*97.;tw=1.+k*(sin(uT*(5.+h1(s)*7.)+s)*.55+sin(uT*(11.+h1(s+3.)*9.)+s*3.)*.45);}',
 ' float e=uGain*pow(fl*bo,.66)*ext*vis*tw*smoothstep(8.6,4.6,m-(bo-1.)*.6);',
-' float rad=(.50+.62*pow(fl*bo*min(1.,ext*1.6),.27))*uPx;e*=min(1.,rad*rad/.46);rad=max(rad,.68);vR=rad;gl_PointSize=min(ceil(rad*9.),180.);',
-' vec3 col=aC;col=mix(col,vec3(1.,.80,.52),clamp(P.r*.55+P.g*.5+P.b*.4,0.,.75));col*=mix(vec3(1.),vec3(1.,.74,.48),clamp(1.-ext,0.,.85));',
+' float em=per?mix(1.,.10+.90*P.a,pp):mix(1.,uBg,uPp);e*=em;',
+' float rad=(.50+.62*pow(fl*bo*min(1.,ext*1.6),.27))*uPx*(1.+.46*pp*(.35+.65*P.a));e*=min(1.,rad*rad/.46);rad=max(rad,.68);vR=rad;vP=vec2(9.+11.*pp,pp*P.a*(1.+.8*P.b));gl_PointSize=min(ceil(rad*vP.x),200.);',
+' vec3 col=aC;col=mix(col,vec3(1.,.80,.52),clamp(P.r*.55+P.g*.5+P.b*.4,0.,.75)*(1.-pp));col=mix(col,Q.rgb*Q.rgb*1.25,pp*.86);col*=mix(vec3(1.),vec3(1.,.74,.48),clamp(1.-ext,0.,.85));',
 ' float dm=1.;vec2 sp=(q*.5+.5)*uRes;if(uHole.z>0.){vec2 z=(sp-uHole.xy)/uHole.zw;dm=mix(1.,smoothstep(.55,1.7,length(z)),uDim);}',
 ' vC=vec4(col*e*dm*(1.-uDim*.30),e);gl_Position=vec4(q,0.,1.);}'].join('\n');
 var SF=HD+[
-'in vec4 vC;in float vR;out vec4 o;void main(){vec2 p=(gl_PointCoord-.5)*ceil(vR*9.);float r2=dot(p,p)/(vR*vR);',
-' float g=exp(-r2*.92)+.030/(1.+r2*1.9)*smoothstep(20.,6.,r2);o=vec4(vC.rgb*g,0.);}'].join('\n');
+'in vec4 vC;in float vR;in vec2 vP;out vec4 o;void main(){vec2 p=(gl_PointCoord-.5)*vP.x;float r2=dot(p,p);',
+' float g=exp(-r2*.92)+.030/(1.+r2*1.9)*smoothstep(20.,6.,r2);vec3 c=vC.rgb*g;',
+/* 人の星だけが持つ、細い十字の光 */
+' if(vP.y>.01){vec2 a=abs(p);float s=exp(-a.y*a.y*7.)*exp(-a.x*.60)+exp(-a.x*a.x*7.)*exp(-a.y*.60);c+=vC.rgb*s*.62*vP.y*smoothstep(10.,5.,max(a.x,a.y));c+=vC.rgb*.075*vP.y*exp(-r2*.075);}',
+' o=vec4(c,0.);}'].join('\n');
 
 /* 帯(流星・線)と光の粒と文字 */
 var RV=HD+'layout(location=0)in vec2 aP;layout(location=1)in vec4 aC;layout(location=2)in float aU;uniform vec2 uRes;out vec4 vC;out float vU;void main(){vC=aC;vU=aU;vec2 q=aP/uRes*2.-1.;gl_Position=vec4(q.x,-q.y,0.,1.);}';
@@ -254,20 +259,22 @@ function Sky(canvas,cfg){
   for(i=0;i<S0.length;i++){var e=eq(S0[i][0],S0[i][1]),w=mv(this.E2W,e);if(w[1]<-.03)continue;ST.push({e:e,w:w,m:S0[i][2],bv:S0[i][3],n:S0[i][4],p:-1})}
   (cfg.planets||[]).forEach(function(p){var e=eq(p[0],p[1]);ST.push({e:e,w:mv(self2.E2W,e),m:p[2],bv:p[3],n:p[4],p:-1,planet:1})});
   this.named={};ST.forEach(function(s){if(s.n)self2.named[s.n]=s});
-  /* 176 人の星: 見渡せる範囲で明るい順。惑星は毎年動くので、人の星にはしない */
-  var cand=ST.filter(function(s){var alt=Math.asin(s.w[1])*R2D,yaw=Math.atan2(s.w[0],-s.w[2])*R2D;return !s.planet&&alt>9&&alt<80&&Math.abs(yaw)<82}).sort(function(a,b){return a.m-b.m});
-  var chosen=[];for(i=0;i<cand.length&&chosen.length<cfg.people;i++){var ok=true,c=cand[i];for(var j=0;j<chosen.length;j++){var q=chosen[j].w;if(c.w[0]*q[0]+c.w[1]*q[1]+c.w[2]*q[2]>Math.cos(1.05*D2R)){ok=false;break}}if(ok)chosen.push(c)}
-  /* 正面に近い星から順に、流れてくる順の人へ割り当てる(最初に会う人たちが、最初に見える所にいる) */
-  chosen.forEach(function(s){var alt=Math.asin(s.w[1])*R2D,yaw=Math.atan2(s.w[0],-s.w[2])*R2D;s.alt=alt;s.yaw=yaw;s.k=Math.hypot(yaw*.9,(alt-36)*1.1)});
-  chosen.sort(function(a,b){return a.k-b.k});chosen.forEach(function(s,i){s.p=i});this.people=chosen;
+  /* 176 人の星: 見渡せる範囲の明るい星を、互いに近すぎないように選ぶ。どの星が誰かは cfg.assign が決める。旗竿の灯りに隠れる星(RG.hide)は使わない。
+     惑星は毎年動くので、人の星にはしない。三つ星は、最後に全員で探す星なので、誰のものにもしない */
+  var RG=cfg.region||{y0:-82,y1:82,a0:9,a1:80},own={Alnitak:1,Alnilam:1,Mintaka:1};
+  var cand=ST.filter(function(s){s.alt=Math.asin(clamp(s.w[1],-1,1))*R2D;s.yaw=Math.atan2(s.w[0],-s.w[2])*R2D;return !s.planet&&!own[s.n]&&s.alt>RG.a0&&s.alt<RG.a1&&s.yaw>RG.y0&&s.yaw<RG.y1&&!(RG.hide&&RG.hide(s.yaw,s.alt))}).sort(function(a,b){return a.m-b.m});
+  var chosen=[],sep=RG.sep||3.6,avoid=['Alnitak','Alnilam','Mintaka'].map(function(n){return self2.named[n]}).filter(Boolean);
+  for(;sep>.6;sep*=.93){chosen=[];var cs=Math.cos(sep*D2R),ca=Math.cos(1.6*D2R);for(i=0;i<cand.length&&chosen.length<cfg.people;i++){var c=cand[i],ok=!avoid.some(function(q){return c.w[0]*q.w[0]+c.w[1]*q.w[1]+c.w[2]*q.w[2]>ca});for(var j=0;ok&&j<chosen.length;j++){var q=chosen[j].w;if(c.w[0]*q[0]+c.w[1]*q[1]+c.w[2]*q[2]>cs)ok=false}if(ok)chosen.push(c)}if(chosen.length>=cfg.people)break}
+  this.sep=sep;if(cfg.assign)cfg.assign(chosen);else chosen.forEach(function(s,i){s.p=i});
+  chosen.sort(function(a,b){return a.p-b.p});this.people=chosen;
   /* 目に見えるか見えないかの暗い星。天の川に沿って濃くする(これだけは乱数。明るい星はすべて実在) */
   var R=rng(2026),faint=0,G=this.W2G;while(faint<cfg.faint){var u=R()*2-1,a=R()*6.2832,k=Math.sqrt(1-u*u),wd=[k*Math.cos(a),u,k*Math.sin(a)];if(wd[1]<0)continue;var g=mv(G,wd),b=Math.asin(clamp(g[2],-1,1))*R2D;
     if(R()>.13+.87*Math.exp(-b*b/(2*9.5*9.5)))continue;ST.push({e:mv(W2E,wd),w:wd,m:6.0+2.3*Math.pow(R(),.48),bv:R()*1.1-.1,p:-1});faint++}
   var va=new Float32Array(ST.length*10);for(i=0;i<ST.length;i++){var s=ST[i],cc=bvCol(s.bv);va.set([s.e[0],s.e[1],s.e[2],s.m,(i*.6180339)%1,s.p,R(),cc[0],cc[1],cc[2]],i*10)}
   this.nStars=ST.length;var sVao=gl.createVertexArray();gl.bindVertexArray(sVao);var sB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sB);gl.bufferData(gl.ARRAY_BUFFER,va,gl.STATIC_DRAW);
   [[0,3,0],[1,4,12],[2,3,28]].forEach(function(a){gl.enableVertexAttribArray(a[0]);gl.vertexAttribPointer(a[0],a[1],gl.FLOAT,false,40,a[2])});
-  var pplD=new Uint8Array(64*8*4),pplT=tex(64,8,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,pplD,{near:1});this.ppl=pplD;
-  this.touchPeople=function(){gl.bindTexture(gl.TEXTURE_2D,pplT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,64,8,gl.RGBA,gl.UNSIGNED_BYTE,pplD)};
+  var pplD=new Uint8Array(64*16*4),pplT=tex(64,16,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,pplD,{near:1});this.ppl=pplD;
+  this.touchPeople=function(){gl.bindTexture(gl.TEXTURE_2D,pplT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,64,16,gl.RGBA,gl.UNSIGNED_BYTE,pplD)};
   /* 海に光の柱を落とす明るい星 */
   var br=ST.filter(function(s){return s.w[1]>.12&&s.m<.6&&Math.abs(Math.atan2(s.w[0],-s.w[2]))<1.6}).sort(function(a,b){return a.m-b.m}).slice(0,4),brA=new Float32Array(16),brC=new Float32Array(12);
   br.forEach(function(s,i){var c=bvCol(s.bv);brA.set([s.w[0],s.w[1],s.w[2],.010*Math.pow(10,-.4*s.m*.6)],i*4);brC.set(c,i*3)});
@@ -303,9 +310,10 @@ function Sky(canvas,cfg){
     var d=dyn(6,[[2,0],[4,2]]);upload(d,A,A.length);return{d:d,n:P.length,free:function(){gl.deleteBuffer(d.b);gl.deleteVertexArray(d.v)}}};
 
   /* 名前の札: 全員の名前を一枚に描いておき、星の横に置く */
-  var atlas=null,labD=dyn(12,[[2,0],[2,2],[4,4],[4,8]]),labA=new Float32Array(12*6*260),labN=0;
+  var atlas=null,labD=dyn(12,[[2,0],[2,2],[4,4],[4,8]]),labA=new Float32Array(12*6*300),labN=0;
   this.makeAtlas=function(names,font,lsz){var k=Math.min(3,Math.max(2,self.dpr)),cv=document.createElement('canvas'),c=cv.getContext('2d'),W=1024,x=0,y=0,rh=Math.ceil(lsz*1.7),R=[];c.font=font;
-    names.forEach(function(n){var w=Math.ceil(c.measureText(n).width)+8;if(x+w>W){x=0;y+=rh}R.push([x,y,w,rh]);x+=w});cv.width=W*k;cv.height=(y+rh)*k;c.setTransform(k,0,0,k,0,0);c.font=font;c.fillStyle='#fff';c.textBaseline='middle';names.forEach(function(n,i){c.fillText(n,R[i][0]+4,R[i][1]+rh/2)});
+    function set(n){var o=typeof n==='string'?{t:n}:n;c.font=o.font||font;try{c.letterSpacing=(o.ls||0)+'px'}catch(e){}return o.t}
+    names.forEach(function(n){var t=set(n),w=Math.ceil(c.measureText(t).width)+8;if(x+w>W){x=0;y+=rh}R.push([x,y,w,rh]);x+=w});cv.width=W*k;cv.height=(y+rh)*k;c.setTransform(k,0,0,k,0,0);c.font=font;c.fillStyle='#fff';c.textBaseline='middle';names.forEach(function(n,i){var t=set(n);c.fillText(t,R[i][0]+4,R[i][1]+rh/2)});
     if(atlas)gl.deleteTexture(atlas.t);var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,cv);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     atlas={t:t,R:R,W:W,H:y+rh}};
   this.label=function(i,x,y,col,a,right){if(!atlas||labN+72>labA.length)return;var r=atlas.R[i];if(!r)return;if(right)x-=r[2];y-=r[3]/2;x=Math.round(x*self.dpr)/self.dpr;y=Math.round(y*self.dpr)/self.dpr;
@@ -348,7 +356,7 @@ function Sky(canvas,cfg){
     gl.uniform4fv(u.uBr,brA);gl.uniform3fv(u.uBrC,brC);tri();
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
     if(o.lim>-3){u=use(P.star);gl.uniformMatrix3fv(u.uE2W,false,self.E2W);gl.uniformMatrix3fv(u.uW2C,false,self.W2C);gl.uniformMatrix3fv(u.uW2S,false,self.W2S);gl.uniform1f(u.uTan,self.tan);gl.uniform1f(u.uAsp,W/H);gl.uniform1f(u.uT,o.t);gl.uniform1f(u.uLim,o.lim);
-      gl.uniform1f(u.uPx,self.dpr*self.q*(o.starPx||1));gl.uniform1f(u.uGain,o.starGain);gl.uniform1f(u.uDim,o.dim||0);var hl=o.hole;gl.uniform4f(u.uHole,hl?hl[0]:0,hl?H-hl[1]:0,hl?hl[2]:0,hl?hl[3]:0);gl.uniform2f(u.uRes,W,H);
+      gl.uniform1f(u.uPx,self.dpr*self.q*(o.starPx||1));gl.uniform1f(u.uGain,o.starGain);gl.uniform1f(u.uDim,o.dim||0);gl.uniform1f(u.uPp,o.pp||0);gl.uniform1f(u.uBg,o.bg==null?1:o.bg);var hl=o.hole;gl.uniform4f(u.uHole,hl?hl[0]:0,hl?H-hl[1]:0,hl?hl[2]:0,hl?hl[3]:0);gl.uniform2f(u.uRes,W,H);
       bind(5,u.uDkA,T.dkA);gl.uniform1f(u.uDeckOn,dk?(o.deckA==null?1:o.deckA):0);bind(3,u.uShL,T.shL);gl.uniform1f(u.uShipOn,sh?1:0);if(sh)gl.uniform4f(u.uShip,sh.D,sh.x,sh.w,sh.h);gl.uniform1f(u.uH,o.eye);bind(8,u.uPpl,pplT);gl.bindVertexArray(sVao);gl.drawArrays(gl.POINTS,0,self.nStars)}
     if(ribN){u=use(P.rib);gl.uniform2f(u.uRes,W,H);upload(rib,ribA,ribN);gl.drawArrays(gl.TRIANGLES,0,ribN/7)}
     if(ptN){u=use(P.pt);gl.uniform2f(u.uRes,W,H);gl.uniform1f(u.uPx,self.dpr*self.q);upload(pts,ptA,ptN);gl.drawArrays(gl.POINTS,0,ptN/7)}

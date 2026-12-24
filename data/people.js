@@ -85,8 +85,8 @@ var MSG_BY={
   ['The sea brought us together. It can do it again.','O mar juntou-nos. Pode voltar a fazê-lo.','pt']
  ]
 };
-/* 国: 英語名・言葉の色(ごく淡く) */
-var C={cm:['Cameroon','#FFD9A0'],ca:['Canada','#FFC9C0'],cl:['Chile','#BFE3F2'],'do':['Dominican Republic','#FFD0DC'],gr:['Greece','#BFE0F5'],jm:['Jamaica','#FFE3A0'],jp:['Japan','#FFDCD2'],mn:['Mongolia','#C6DDF7'],mz:['Mozambique','#FFDFA6'],nz:['New Zealand','#C9EBDD'],pw:['Palau','#BDE9EE'],es:['Spain','#FFD3AE']};
+/* 国: 英語名・星座と言葉の色。隣りあう国が同じ色に見えないように分ける */
+var C={cm:['Cameroon','#8FE6A6'],ca:['Canada','#FF9C9C'],cl:['Chile','#8DB9FF'],'do':['Dominican Republic','#FFA3D6'],gr:['Greece','#86CCFF'],jm:['Jamaica','#FFE36E'],jp:['Japan','#FFC4A8'],mn:['Mongolia','#B9A6FF'],mz:['Mozambique','#FFB35C'],nz:['New Zealand','#84F0D2'],pw:['Palau','#66E2F2'],es:['Spain','#FFD084']};
 var ORDER=['cm','ca','cl','do','gr','jm','jp','mn','mz','nz','pw','es'];
 function counts(n){ /* 報告書の人数比に合わせる: 日本 79、外国は 8 人ずつ(ジャマイカ 5)と各国リーダー */
   var w={jp:79,jm:6},s=0,o={},t=0;ORDER.forEach(function(k){w[k]=w[k]||9;s+=w[k]});
