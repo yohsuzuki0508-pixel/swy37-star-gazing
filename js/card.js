@@ -7,7 +7,7 @@
 (function(){
 'use strict';
 var CW=540,CH=675,TW=422,TX=(CW-TW)/2,MAX=280;                     /* 箱の大きさと、言葉の幅 */
-var Y_TO=150,Y_NM=203,Y_TX=240,Y_CP=652,FS1=25,FS0=15,ROOM=312;     /* 置く高さ(基線)、言葉の大きさの上限と下限、言葉に使う高さ */
+var Y_TO=150,Y_NM=203,Y_TX=240,Y_CP=650,FS1=25,FS0=15,ROOM=312;     /* 置く高さ(基線)、言葉の大きさの上限と下限、言葉に使う高さ */
 var FAM='Nunito,"M PLUS Rounded 1c","Zen Maru Gothic",sans-serif',CJF='"Zen Maru Gothic",Nunito,sans-serif';
 var START=['Do you remember\u2026','When can we meet?'];   /* 二つだけ。思い出すことと、また会うこと */
 function clamp(v,a,b){return v<a?a:v>b?b:v}
@@ -47,12 +47,12 @@ window.SGCard=function(opts){
   /* ---------- 組む ---------- */
   function tidy(){return clean(tx.value,MAX).replace(/\n{3,}/g,'\n\n')}
   function compose(){
-    var live=document.activeElement===tx||!tidy(),t=live?tx.value:tidy(),cj=isCJ(t||''),f=fit(t,cj),w=TW,n=f.n,nS=56,sS=20,who=nm.value||'';
+    var live=document.activeElement===tx||!tidy(),t=live?tx.value:tidy(),cj=isCJ(t||''),f=fit(t,cj),w=TW,n=f.n,nS=56,sS=23,who=nm.value||'';
     root.classList.toggle('live',live);
     if(!live){var b=balance(t,f,cj);n=b.n;w=b.w}
     /* 宛名 */
     while(nS>14&&wide(O.to,'300 '+nS+'px '+FAM)>TW)nS-=1;var nB=Y_NM-(56-nS)*.25;
-    put(pTo,'400 17px '+FAM,Y_TO,24);put(pNm,'300 '+nS+'px '+FAM,nB,nS*1.3);
+    put(pTo,'400 21px '+FAM,Y_TO,28);put(pNm,'300 '+nS+'px '+FAM,nB,nS*1.3);
     /* 言葉 */
     css(tx,f.fs,f.lh,cj);var tl=(CW-w)/2;tx.style.top=ln.style.top=Y_TX+'px';tx.style.setProperty('--w',w+'px');tx.style.setProperty('--x',tl+'px');tx.style.height=n*f.lh+'px';
     if(live&&tx.value&&IOS&&!root.classList.contains('pad')){tx.style.height='0px';var tn=Math.round(tx.scrollHeight/f.lh);tx.style.height=n*f.lh+'px';if(tn>n)root.classList.add('pad')}   /* 古い iPhone の入力欄が隠し持つ左右の余白を、見つけたら打ち消す */
@@ -62,7 +62,7 @@ window.SGCard=function(opts){
     var end=Y_TX+n*f.lh;while(sS>10&&wide('\u2014 '+who,'400 '+sS+'px '+FAM)>TW-8)sS-=1;var sB=end+38;put(sg,'400 '+sS+'px '+FAM,sB,56);nm.style.width=Math.ceil(wide(who||nm.placeholder,'400 '+sS+'px '+FAM)+(who?3:6))+'px';sg.classList.toggle('no',!who.trim());
     /* 言葉の下だけ、空を静かにする */
     var h=sB+5-133,cy=133+h/2,R=Math.max(280,h*.8);gr.style.background='radial-gradient(circle at '+CW/2+'px '+cy+'px,rgba(5,9,18,.50) 30px,rgba(5,9,18,.30) '+(30+(R-30)*.6)+'px,rgba(5,9,18,0) '+R+'px)';
-    put(cp,'400 12px '+FAM,Y_CP,16);
+    put(cp,'400 17px '+FAM,Y_CP,22);
     L={t:t,cj:cj,f:f,n:n,nS:nS,nB:nB,sS:sS,sB:sB,cy:cy,R:R,live:live}}
   function put(e,font,y,lh){e.style.font=font;e.style.lineHeight=lh+'px';e.style.top=y-base(font,lh)+'px'}
 
@@ -115,10 +115,10 @@ window.SGCard=function(opts){
     g.textAlign='center';g.textBaseline='alphabetic';
     /* 光と影は、紙の外に置いた文字から落とす。文字そのものは一度だけ描き、画面より太らせない */
     function w(s,font,y,col,gl){g.font=font;g.fillStyle=col;g.shadowOffsetX=4000;[['rgba(255,196,120,'+gl+')',36],['rgba(6,10,20,.55)',7]].forEach(function(a){g.shadowColor=a[0];g.shadowBlur=a[1];g.fillText(s,CW/2-2000,y)});g.shadowOffsetX=0;g.shadowColor='transparent';g.fillText(s,CW/2,y)}
-    w('To','400 17px '+FAM,Y_TO,'#ffe8ca',.3);w(O.to,'300 '+L.nS+'px '+FAM,L.nB,'#fffaf2',.42);
+    w('To','400 21px '+FAM,Y_TO,'#ffe8ca',.3);w(O.to,'300 '+L.nS+'px '+FAM,L.nB,'#fffaf2',.42);
     var bo=base(txFont(F.fs,L.cj),F.lh);R.forEach(function(s,i){if(s)w(s,txFont(F.fs,L.cj),Y_TX+i*F.lh+bo,'#fff3e2',.30)});
     if(who)w('\u2014 '+who,'400 '+L.sS+'px '+FAM,L.sB,'#ffe3bb',.5);
-    g.shadowColor='rgba(6,10,20,.8)';g.shadowBlur=10;g.fillStyle='rgba(255,240,220,.78)';g.font='400 12px '+FAM;g.fillText(opts.caption||'',CW/2,Y_CP);
+    g.shadowColor='rgba(6,10,20,.8)';g.shadowBlur=10;g.fillStyle='rgba(255,240,220,.86)';g.font='400 17px '+FAM;g.fillText(opts.caption||'',CW/2,Y_CP);
     api._lines=R;if(act===tx)relayout();return c}
   function file(c){var b=atob(c.toDataURL('image/jpeg',.93).split(',')[1]),u=new Uint8Array(b.length),n='star-for-'+(O.to.normalize('NFD').replace(/[^\w]+/g,'').toLowerCase()||'you')+'.jpg',i;for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);var B=new Blob([u],{type:'image/jpeg'}),f=null;try{f=new File([B],n,{type:'image/jpeg'})}catch(e){}return{blob:B,file:f,name:n}}
   function get(){return{to:O.to,from:clean(nm.value,40),text:tidy()}}
@@ -154,6 +154,6 @@ window.SGCard=function(opts){
     try{tx.focus({preventScroll:true});tx.setSelectionRange(tx.value.length,tx.value.length)}catch(e){}relayout()}
   var vv=window.visualViewport;if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place)}addEventListener('resize',relayout);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',relayout);
 
-  var api={open:open,close:close,step:step,relayout:relayout,get:get,isOpen:function(){return on},_paint:paint};
+  var api={open:open,close:close,dismiss:shut,step:step,relayout:relayout,get:get,isOpen:function(){return on},_paint:paint};
   return api};
 })();
