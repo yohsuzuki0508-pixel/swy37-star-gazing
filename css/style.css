@@ -63,8 +63,8 @@ button{cursor:pointer;touch-action:manipulation}
 .act.on{opacity:1;transform:none;pointer-events:auto}
 
 /* 画面の下に置く、ただ一つのもの */
-.one{position:fixed;z-index:5;left:50%;bottom:calc(var(--sab) + clamp(8px,2vh,22px));transform:translateX(-50%);min-height:48px;padding:0 24px;font-size:16px;letter-spacing:.01em;white-space:nowrap;color:rgba(255,243,226,.84);text-shadow:0 0 10px rgba(4,7,13,.9);opacity:0;transition:opacity .35s ease,color .3s;pointer-events:none}
-.one.on{opacity:1;pointer-events:auto;transition-duration:.9s,.3s}.one:hover{color:#fff}
+.one{position:fixed;z-index:5;left:50%;bottom:calc(var(--sab) + clamp(12px,2.2vh,24px));transform:translateX(-50%);min-height:48px;padding:0 24px;border-radius:99px;font-size:16px;font-weight:500;letter-spacing:.005em;white-space:nowrap;color:#fff3e2;background:rgba(14,24,42,.78);box-shadow:inset 0 0 0 1px rgba(255,236,208,.5),0 6px 24px rgba(2,5,12,.45);opacity:0;transition:opacity .35s ease,background .3s,box-shadow .3s;pointer-events:none}
+.one.on{opacity:1;pointer-events:auto;transition-duration:.9s,.3s,.3s}.one:hover{background:rgba(38,52,80,.86);box-shadow:inset 0 0 0 1px rgba(255,236,208,.8),0 6px 24px rgba(2,5,12,.45)}
 
 /* 閉じる印 */
 .list{position:fixed;z-index:9;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none}.list.on{opacity:1;pointer-events:auto}.list::before{content:"";position:absolute;inset:0}
@@ -83,6 +83,8 @@ button{cursor:pointer;touch-action:manipulation}
 #lB button{min-height:50px;text-align:left;font-size:17.5px;line-height:1.3;color:rgba(255,243,226,.86);transition:color .25s}#lB button:hover{color:#fff}
 #lB.q{display:flex;flex-direction:column}#lB.q button{display:flex;align-items:baseline;gap:12px;width:100%;font-size:21px}#lB small{font-size:14px;color:var(--dim)}#lB button.w{color:#ffd59a}#lB p{grid-column:1/-1;margin-bottom:14px;color:rgba(255,243,226,.78)}
 @media (min-width:760px){#lB:not(.q){grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.list.kb .l-in{padding-top:calc(var(--sat) + 10px);padding-bottom:16px;mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}.list.kb .l-q{width:calc(100% - 40px);font-size:22px;padding-bottom:9px;margin-bottom:8px}.list.kb #lB{gap:0 16px}.list.kb #lB button{min-height:48px}.list.kb #lB.q button{font-size:19px}.list.kb .l-g,.list.kb .l-f{display:none}
 
 /* 全員の言葉。真ん中の一人だけを明るくして、ゆっくり読めるように間をとる */
 .list::before{background:rgba(5,9,17,.93)}.l-in:focus,.l-in:focus-visible{outline:none}

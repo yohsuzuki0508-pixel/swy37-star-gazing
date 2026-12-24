@@ -265,7 +265,7 @@ function Sky(canvas,cfg){
   /* 176 人の星: 見渡せる範囲の明るい星を、互いに近すぎないように選ぶ。どの星が誰かは cfg.assign が決める。旗竿の灯りに隠れる星(RG.hide)は使わない。
      惑星は毎年動くので、人の星にはしない。三つ星は、最後に全員で探す星なので、誰のものにもしない */
   var RG=cfg.region||{y0:-82,y1:82,a0:9,a1:80},own={Alnitak:1,Alnilam:1,Mintaka:1};
-  var cand=ST.filter(function(s){s.alt=Math.asin(clamp(s.w[1],-1,1))*R2D;s.yaw=Math.atan2(s.w[0],-s.w[2])*R2D;return !s.planet&&!own[s.n]&&s.alt>RG.a0&&s.alt<RG.a1&&s.yaw>RG.y0&&s.yaw<RG.y1&&!(RG.hide&&RG.hide(s.yaw,s.alt))}).sort(function(a,b){return a.m-b.m});
+  var cand=ST.filter(function(s){s.alt=Math.asin(clamp(s.w[1],-1,1))*R2D;s.yaw=Math.atan2(s.w[0],-s.w[2])*R2D;return !s.planet&&!own[s.n]&&s.alt>RG.a0&&s.alt<RG.a1&&s.yaw>RG.y0&&s.yaw<RG.y1&&!(RG.hide&&RG.hide(s.yaw,s.alt))&&(!RG.only||RG.only(s))}).sort(function(a,b){return a.m-b.m});
   var chosen=[],sep=RG.sep||3.6,avoid=['Alnitak','Alnilam','Mintaka'].map(function(n){return self2.named[n]}).filter(Boolean);
   for(;sep>.6;sep*=.93){chosen=[];var cs=Math.cos(sep*D2R),ca=Math.cos(1.6*D2R);for(i=0;i<cand.length&&chosen.length<cfg.people;i++){var c=cand[i],ok=!avoid.some(function(q){return c.w[0]*q.w[0]+c.w[1]*q.w[1]+c.w[2]*q.w[2]>ca});for(var j=0;ok&&j<chosen.length;j++){var q=chosen[j].w;if(c.w[0]*q[0]+c.w[1]*q[1]+c.w[2]*q[2]>cs)ok=false}if(ok)chosen.push(c)}if(chosen.length>=cfg.people)break}
   this.sep=sep;if(cfg.assign)cfg.assign(chosen);else chosen.forEach(function(s,i){s.p=i});

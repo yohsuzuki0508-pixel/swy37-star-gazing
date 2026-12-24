@@ -15,11 +15,12 @@ function el(tag,cls,o){var e=document.createElement(tag);if(cls)e.className=cls;
 
 window.SGCard=function(opts){
   var isCJ=opts.isCJ,clean=opts.clean,snd=opts.snd||function(){},RM=matchMedia('(prefers-reduced-motion: reduce)'),IOS=!!(window.CSS&&CSS.supports('-webkit-touch-callout','none'));
-  var on=false,O={to:'',quote:''},L=null,k=1,slide=0,kb=false,asked=false,kept=false,busy=false,typed=0,prev='',closeT=0;
+  var FH={w:innerWidth,h:innerHeight};function tallest(){var a=document.activeElement;if(innerWidth!==FH.w||!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))FH={w:innerWidth,h:innerHeight}}addEventListener('resize',tallest);   /* キーボードが出ると画面ごと縮むブラウザ(アプリの中のものに多い)のために、出る前の高さを覚えておく */
+  var on=false,O={to:'',quote:''},L=null,k=1,slide=0,kb=false,sw=false,bare=false,qOff=false,BH=0,AV=0,TOP=0,sc=0,kbT=0,kbH=0,guess=0,gT=0,gl=0,asked=false,kept=false,busy=false,SEND='',typed=0,prev='',closeT=0;
 
   /* ---------- 部品 ---------- */
   var root=el('div','ed',{id:'ed',role:'dialog','aria-modal':'true','aria-label':'Write a card'});root.hidden=true;
-  var x=el('button','ed-x',{type:'button','aria-label':'Close'}),inn=el('div','ed-in'),q=el('p','ed-q'),box=el('div','ed-box'),glow=el('i','ed-glow',{'aria-hidden':'true'}),rise=el('div','ed-rise'),sl=el('div','ed-sl'),cd=el('div','ed-card');
+  var x=el('button','ed-x',{type:'button','aria-label':'Close'}),inn=el('div','ed-in'),q=el('p','ed-q'),hd=el('p','ed-hd',{'aria-hidden':'true'}),box=el('div','ed-box'),glow=el('i','ed-glow',{'aria-hidden':'true'}),rise=el('div','ed-rise'),sl=el('div','ed-sl'),cd=el('div','ed-card');
   var bk=el('canvas','ed-bk',{width:1080,height:1350,'aria-hidden':'true'}),gr=el('div','ed-gr',{'aria-hidden':'true'}),pTo=el('p','ed-to',{text:'To'}),pNm=el('p','ed-nm');
   var ln=el('div','ed-ln',{'aria-hidden':'true'}),tx=el('textarea','ed-tx',{maxlength:MAX,rows:1,enterkeyhint:'enter',spellcheck:'true',autocomplete:'off'}),pr=el('div','ed-pr',{'aria-hidden':'true'}),pr2=el('div','ed-pr',{'aria-hidden':'true'});
   var sg=el('label','ed-sg'),dash=el('span','',{text:'\u2014\u00a0'}),nm=el('input','ed-in-nm',{type:'text',maxlength:40,placeholder:'your name','aria-label':'Your name',autocomplete:'given-name',enterkeyhint:'done',spellcheck:'false'});
@@ -27,7 +28,7 @@ window.SGCard=function(opts){
   var ui=el('div','ed-ui'),st=el('div','ed-st',{role:'group','aria-label':'Ways to begin'}),go=el('div','ed-go'),bGo=el('button','pill',{type:'button'}),row=el('div','ed-row'),bLink=el('button','quiet',{type:'button',text:'Copy link'}),bSave=el('button','quiet',{type:'button',text:'Save picture'}),note=el('p','ed-n',{role:'status'});
   sg.append(dash,nm);cd.append(bk,gr,pTo,pNm,ln,tx,sg,cp,pr,pr2,fx);sl.append(cd);rise.append(sl);box.append(rise,glow);
   START.forEach(function(s){var b=el('button','',{type:'button',text:s});b.addEventListener('click',function(){begin(s)});st.append(b)});
-  row.append(bLink,bSave);go.append(bGo,row,note);ui.append(st,go);inn.append(q,box,ui);root.append(inn,x);document.body.appendChild(root);
+  row.append(bLink,bSave);go.append(bGo,row,note);ui.append(st,go);inn.append(q,hd,box,ui);root.append(inn,x);document.body.appendChild(root);
   bLink.hidden=!opts.canShare;bSave.hidden=!!opts.canShare;   /* 送るボタンの下に置くのは、もしもの時の一つだけ */
 
   /* ---------- 測る ---------- */
@@ -66,17 +67,43 @@ window.SGCard=function(opts){
     L={t:t,cj:cj,f:f,n:n,nS:nS,nB:nB,sS:sS,sB:sB,cy:cy,R:R,live:live}}
   function put(e,font,y,lh){e.style.font=font;e.style.lineHeight=lh+'px';e.style.top=y-base(font,lh)+'px'}
 
-  /* 画面へ置く。文字を打っている間は、キーボードの上に残った場所いっぱいに広げる */
+  /* 画面へ置く。文字を打っている間、カードの全体が入らない画面(スマホ)では、額縁を外して言葉だけを空に大きく出す(sw)。
+     キーボードをしまうと、書いた言葉のまわりに額縁と絵が戻り、一枚のカードになる */
   function place(){
-    if(!on)return;var v=window.visualViewport,W=innerWidth,H=v?v.height:innerHeight,full=Math.max(innerHeight,document.documentElement.clientHeight);
-    kb=!!v&&H<full*.78&&v.scale<1.05;var side=full<480&&W>full;root.style.top=(v?v.offsetTop:0)+'px';root.style.height=H+'px';root.classList.toggle('kb',kb);root.classList.toggle('side',side);
-    var cs=getComputedStyle(inn),pv=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap)||0,ph=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),av,s,bh;
-    if(side){av=H-pv;s=kb?Math.min(W*.54/CW,.86):av/CH;bh=Math.min(av,CH*s)}
-    else{av=H-pv-gap*(q.hidden?1:2)-(q.hidden?0:q.offsetHeight)-ui.offsetHeight;s=kb?Math.min((W-ph)/CW,1.02):Math.min((W-ph)/CW,av/CH,1.2);bh=Math.min(av,CH*s)}
-    k=Math.max(.2,s);bh=Math.max(bh,60);box.style.width=Math.round(CW*k)+'px';box.style.height=Math.floor(bh)+'px';cd.style.transform='scale('+k+')';look(bh)}
+    if(!on)return;var v=window.visualViewport,W=innerWidth,H=v?v.height:innerHeight,full=Math.max(innerHeight,document.documentElement.clientHeight,root.contains(document.activeElement)&&FH.w===W?FH.h:0),was=kb,wasBare=bare;
+    kb=!!v&&H<full*.78&&v.scale<1.05;var side=full<480&&W>full;if(kb){kbH=H/full;guess=0}else if(guess&&performance.now()<guess&&!side){H=Math.round(full*(kbH||.4));kb=true}
+    if(kb!==was)kbT=performance.now();root.style.top=(v?v.offsetTop:0)+'px';root.style.height=H+'px';root.classList.toggle('kb',kb);root.classList.toggle('side',side);
+    var nmf=document.activeElement===nm;root.classList.toggle('nmf',nmf);
+    var from=root.classList.contains('on')&&!RM.matches?cd.getBoundingClientRect():null;
+    root.classList.remove('sw','lone');var cs=getComputedStyle(inn),pv=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),gap=parseFloat(cs.rowGap)||0,ph=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),av,bh;
+    if(side){av=H-pv;k=kb?Math.min(W*.54/CW,.86):av/CH;bh=Math.min(av,CH*k)}
+    else{av=H-pv-gap*(q.hidden?1:2)-(q.hidden?0:q.offsetHeight)-ui.offsetHeight;k=kb?Math.min((W-ph)/CW,1.02):Math.min((W-ph)/CW,av/CH,1.2);bh=Math.min(av,CH*k)}
+    sw=kb&&!side&&av/CH<.6;
+    if(!kb&&!side&&W<600&&!q.hidden&&root.classList.contains('has')&&av/CH<.6&&(W-ph)/CW>k){root.classList.add('lone');av=H-pv-gap-ui.offsetHeight;k=Math.min((W-ph)/CW,av/CH,1.2);bh=Math.min(av,CH*k)}   /* 背の低いスマホで仕上がりを見る時は、引用をしまってカードを大きく */
+   bare=sw||(side&&kb);root.classList.toggle('bare',bare);bGo.textContent=bare?'Done':SEND;
+    if(bare!==wasBare&&from)root.classList.add('cut');
+    if(sw){root.classList.add('sw','calm');write(W,H,nmf);cd.style.transform='translateX('+((W-CW*k)/2).toFixed(2)+'px) scale('+k.toFixed(4)+')';box.style.width=W+'px';box.style.height=BH+'px';pan()}
+    else{if(!bare)root.classList.remove('slid');else{TOP=2;AV=bh-4;root.classList.add('calm')}q.style.webkitLineClamp='';k=Math.max(.2,k);BH=Math.max(bh,60);box.style.width=Math.round(CW*k)+'px';box.style.height=Math.floor(BH)+'px';cd.style.transform='scale('+k+')';look()}
+    if(bare!==wasBare&&from)glide(from)}
+  /* 額縁の有り無しが替わる時も、言葉は飛ばずに、いた場所から滑って動く */
+  function glide(a){root.classList.add('free');clearTimeout(gl);gl=setTimeout(function(){root.classList.remove('free')},380);var t=cd.style.transform,b=cd.getBoundingClientRect(),x=sw?(innerWidth-CW*k)/2:0;try{cd.animate([{transform:'translate('+(x+a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/CW+')'},{transform:'translate('+x+'px,0px) scale('+k+')'}],{duration:360,easing:'cubic-bezier(.3,.75,.2,1)'})}catch(e){}
+    void cd.offsetWidth;requestAnimationFrame(function(){root.classList.remove('cut')})}
+  /* 言葉だけの画面の割り付け。相手の言葉は、自分の言葉が三、四行になるまで上に残す。
+     字は幅いっぱいの大きさから始め、長くなるほど少しずつ引いて、書いた全部を見せ続ける */
+  function write(W,H,nmf){
+    var pt=parseFloat(getComputedStyle(inn).paddingTop),lh=L.f.lh,KX=Math.min((W-40)/TW,1.02),KN=Math.min(KX,17/L.f.fs),U=nmf?L.sB+16-Y_TX:L.n*lh;
+    BH=H-ui.offsetHeight-14;var ql=parseFloat(getComputedStyle(q).lineHeight)||22;q.style.webkitLineClamp=clamp(Math.floor((BH-pt-14-lh*KX-4)/ql),1,4);
+    var hd0=pt+36,wq=pt+q.offsetHeight+(BH>190?20:12),room=BH-wq-4;
+    if(q.hidden||nmf)qOff=true;else if(!tx.value)qOff=false;else if(!qOff)qOff=U*KX*.94>room;else qOff=(U+lh)*KX>room;
+    root.classList.toggle('noq',qOff);TOP=qOff?hd0:wq;AV=BH-TOP-4;k=AV/U<KN&&AV/U>KN*.92?AV/U:clamp(AV/U,KN,KX)}   /* あと少しで入る時は、送らずに収める */
+  /* 入りきらない長さになったら、書いている行を追う */
+  function pan(){var U=(document.activeElement===nm?L.sB+16-Y_TX:L.n*L.f.lh)*k,mx=Math.max(0,U-AV),c;
+    if(mx<1)sc=0;else if(document.activeElement===nm)sc=mx;else{c=(caret().y-Y_TX)*k;var h=L.f.lh*k*.5;if(c+h+2-sc>AV)sc=c+h+2-AV;if(c-h-10-sc<0)sc=c-h-10;sc=clamp(sc,0,mx)}
+    root.classList.toggle('slid',mx>=1);box.style.setProperty('--t',TOP+'px');box.style.setProperty('--f',sc>1?'14px':'0px');box.style.setProperty('--b',mx-sc>1?'14px':'0px');
+    slide=Y_TX*k-TOP+sc;sl.style.transform='translateY('+(-slide).toFixed(1)+'px)'}
   /* 書いている行が隠れないように、カードを上へ送る */
-  function look(bh){var a=document.activeElement,y=0,mx=Math.max(0,CH*k-bh);if(mx>0&&L){var b=a===nm?L.sB+18:Math.min(caret().y+L.f.lh*.5+(tx.selectionEnd>=tx.value.length?58:20),L.sB+22);y=clamp(b*k-bh,0,mx);var t=(a===nm?L.sB-30:caret().y-L.f.lh*.9)*k;if(y>t)y=Math.max(0,t)}slide=y;sl.style.transform=y?'translateY('+-y.toFixed(1)+'px)':'none'}
-  function caret(){var e=tx.selectionEnd,t=pr.firstChild,r=document.createRange(),c=cd.getBoundingClientRect(),s=c.width/CW||1,p=pr.getBoundingClientRect();if(!e||!t||!tx.value||!L)return{x:CW/2,y:Y_TX+(L?L.f.lh*.5:20)};
+  function look(){if(bare){pan();return}var bh=BH,a=document.activeElement,y=0,mx=Math.max(0,CH*k-bh);if(mx>0&&L){var b=a===nm?L.sB+18:Math.min(caret().y+L.f.lh*.5+(tx.selectionEnd>=tx.value.length?58:20),L.sB+22);y=clamp(b*k-bh,0,mx);var t=(a===nm?L.sB-30:caret().y-L.f.lh*.9)*k;if(y>t)y=Math.max(0,t)}slide=y;sl.style.transform=y?'translateY('+-y.toFixed(1)+'px)':'none'}
+  function caret(){var e=tx.selectionEnd,t=pr.firstChild,r=document.createRange(),c=cd.getBoundingClientRect(),s=c.width/CW||1,p=pr.getBoundingClientRect();if(!e||!t||!tx.value||!L)return{x:CW/2,y:Y_TX+(L?L.f.lh*.5:20)};e=Math.min(e,t.length);
     if(tx.value[e-1]==='\n'){var m=tx.value.slice(0,e);r.setStart(t,Math.min(e,t.length-1));r.setEnd(t,Math.min(e+1,t.length))}else{r.setStart(t,e-1);r.setEnd(t,e)}
     var a=r.getClientRects(),b=a[a.length-1];if(!b)return{x:CW/2,y:Y_TX+L.f.lh*.5};return{x:TX+(b.right-p.left)/s,y:Y_TX+(b.top+b.height/2-p.top)/s}}
   function relayout(){if(!on)return;compose();place()}
@@ -92,7 +119,7 @@ window.SGCard=function(opts){
   nm.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();nm.blur()}});
   tx.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!e.isComposing){e.preventDefault();if(tidy())send()}});
   [tx,nm].forEach(function(e){e.addEventListener('focus',relayout);e.addEventListener('blur',function(){setTimeout(relayout,0)})});
-  document.addEventListener('selectionchange',function(){if(on&&kb&&document.activeElement===tx)look(box.clientHeight)});
+  document.addEventListener('selectionchange',function(){if(on&&kb&&document.activeElement===tx)look()});
   cd.addEventListener('click',function(e){if(e.target!==tx&&e.target!==nm&&!sg.contains(e.target))tx.focus({preventScroll:true})});
   box.addEventListener('scroll',function(){box.scrollTop=box.scrollLeft=0});inn.addEventListener('scroll',function(){inn.scrollTop=0});root.addEventListener('scroll',function(){root.scrollTop=0});
   /* 押した瞬間にキーボードが閉じて、ボタンが逃げるのを防ぐ */
@@ -124,33 +151,37 @@ window.SGCard=function(opts){
   function get(){return{to:O.to,from:clean(nm.value,40),text:tidy()}}
 
   /* ---------- 送る ---------- */
+  function askName(){asked=2;say('Add your name, so '+O.to+' knows it\u2019s you.',true);nm.focus({preventScroll:true});relayout()}
+  /* 書き終える: 名前がまだなら、そのまま名前へ。あればキーボードをしまい、できあがったカードを見せる */
+  function done(){if(tidy()&&!clean(nm.value,40)&&!asked){askName();return}if(!nm.value.trim()||asked)plain();guess=0;var a=document.activeElement;if(a&&root.contains(a))a.blur()}
   function send(){
     if(busy||!on)return;var d=get();if(!d.text){tx.focus({preventScroll:true});return}
-    if(!d.from&&!asked){asked=2;say('Add your name, so '+O.to+' knows it\u2019s you.',true);nm.focus({preventScroll:true});relayout();return}
+    if(!d.from&&!asked){askName();return}
     var u=opts.link(d),c=paint();
     if(!opts.canShare){opts.copy(u,function(ok){if(ok)leave('Link copied. Now paste it to '+O.to+'.',c);else say('Could not copy the link. Save the picture instead.')});return}
     var f=file(c).file,s={title:'Star Gazing',text:O.to+', I wrote you something in the sky above our ship.\n'+u},done=function(){busy=false;leave('On its way to '+O.to+'.',c)};
     try{if(f&&navigator.canShare&&navigator.canShare({files:[f]}))s.files=[f]}catch(e){}
     busy=true;var no=function(e){busy=false;if(e&&e.name!=='AbortError')say('Your apps did not open. Copy the link instead.',true),relayout()};
     try{navigator.share(s).then(done,function(e){if(e&&e.name!=='AbortError'&&s.files){delete s.files;navigator.share(s).then(done,no)}else no(e)})}catch(e){no(e)}}
-  function leave(msg,c){if(!on)return;try{document.activeElement&&root.contains(document.activeElement)&&document.activeElement.blur()}catch(e){}compose();var r=box.getBoundingClientRect();r={left:r.left,top:r.top-slide,width:CW*k,height:CH*k,right:r.left+CW*k,bottom:r.top-slide+CH*k};on=false;root.classList.add('away');gone(1100);if(opts.onSent)opts.onSent(msg,{canvas:c,rect:r})}
-  bGo.addEventListener('click',send);
+  function leave(msg,c){if(!on)return;try{document.activeElement&&root.contains(document.activeElement)&&document.activeElement.blur()}catch(e){}compose();var r=cd.getBoundingClientRect();r={left:r.left,top:r.top,width:r.width,height:r.height,right:r.right,bottom:r.bottom};on=false;root.classList.add('away');gone(1100);if(opts.onSent)opts.onSent(msg,{canvas:c,rect:r})}
+  bGo.addEventListener('click',function(){if(performance.now()-kbT<350)return;if(bGo.textContent==='Done')done();else send()});   /* 二度押しで、カードを見ないまま送らないように */
   bLink.addEventListener('click',function(){opts.copy(opts.link(get()),function(ok){kept=ok||kept;say(ok?'Link copied. Paste it to '+O.to+'.':'Could not copy. Try Send instead.')})});
   bSave.addEventListener('click',function(){var f=file(paint()),u=URL.createObjectURL(f.blob),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},20000);kept=true;say('Saved. It is yours to send.')});
   x.addEventListener('click',shut);
   /* 閉じる。すでにリンクや絵を手にしているなら、言葉は星へ送り出す */
   function shut(){if(!on)return;if(kept&&tidy()){leave('Now send it to '+O.to+'.',paint());return}var t=tx.value;close();if(opts.onClose)opts.onClose(t)}
-  function gone(ms){clearTimeout(closeT);closeT=setTimeout(function(){root.hidden=true;root.classList.remove('on','away','kb');SP=[];c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,1080,1350)},ms)}
+  function gone(ms){clearTimeout(closeT);closeT=setTimeout(function(){root.hidden=true;root.classList.remove('on','away','kb','sw','bare','noq','nmf','slid','cut','calm','lone','free');SP=[];c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,1080,1350)},ms)}
   function close(){if(!on)return;try{document.activeElement&&root.contains(document.activeElement)&&document.activeElement.blur()}catch(e){}on=false;root.classList.remove('on');gone(620)}
 
   /* ---------- ひらく ---------- */
   function open(o){
-    clearTimeout(closeT);O={to:o.to||'you',quote:o.quote||''};on=true;asked=false;kept=false;busy=false;SP=[];
+    clearTimeout(closeT);O={to:o.to||'you',quote:o.quote||''};on=true;asked=false;kept=false;busy=false;SP=[];kb=sw=bare=qOff=false;sc=0;kbT=0;SEND=opts.canShare?'Send to '+O.to:'Copy the link for '+O.to;hd.textContent='To '+O.to;root.classList.remove('sw','bare','noq','nmf','slid','cut','calm','lone','free');
+    guess=0;clearTimeout(gT);if(matchMedia('(pointer:coarse)').matches&&innerWidth<600&&window.visualViewport){guess=performance.now()+1100;gT=setTimeout(function(){guess=0;place()},1150)}   /* スマホではすぐキーボードが出るので、はじめから言葉だけの画面でひらく。出なければカードに戻す */
     var g=bk.getContext('2d');g.clearRect(0,0,1080,1350);if(o.back)g.drawImage(o.back,0,0,1080,1350);
     var s=O.quote.replace(/\s+/g,' ').replace(/\u201C/g,'\u2018').replace(/\u201D/g,'\u2019');q.hidden=!s;q.textContent=s?O.to+' wrote: \u201C'+s+'\u201D':'';
-    pNm.textContent=O.to;tx.placeholder=O.to.length<=16?'Write to '+O.to+' here':'Write here';tx.setAttribute('aria-label','Your message to '+O.to);bGo.textContent=opts.canShare?'Send to '+O.to:'Copy the link for '+O.to;
-    tx.value=Array.from(o.text||'').slice(0,MAX).join('');prev=tx.value;nm.value=o.from||'';plain();root.classList.remove('on','away');root.hidden=false;face();relayout();
-    void root.offsetWidth;root.classList.add('on');
+    pNm.textContent=O.to;tx.placeholder=O.to.length<=16?'Write to '+O.to+' here':'Write here';tx.setAttribute('aria-label','Your message to '+O.to);
+    tx.value=Array.from(o.text||'').slice(0,MAX).join('');prev=tx.value;nm.value=o.from||'';plain();root.classList.remove('on','away');root.classList.add('cut');root.hidden=false;face();relayout();
+    void root.offsetWidth;root.classList.add('on');requestAnimationFrame(function(){root.classList.remove('cut')});
     try{tx.focus({preventScroll:true});tx.setSelectionRange(tx.value.length,tx.value.length)}catch(e){}relayout()}
   var vv=window.visualViewport;if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place)}addEventListener('resize',relayout);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',relayout);
 
