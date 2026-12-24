@@ -156,12 +156,13 @@ var WF=HD+NOISE+[
 var SV=HD+[
 'layout(location=0)in vec3 aD;layout(location=1)in vec4 aM;layout(location=2)in vec3 aC;',  /* aM: 等級, 種, 人の番号(-1=なし), 点灯の遅れ */
 'uniform mat3 uE2W,uW2C,uW2S;uniform float uTan,uAsp,uT,uLim,uPx,uGain,uDim;uniform sampler2D uDkA;uniform float uDeckOn;uniform sampler2D uPpl;',
-'uniform float uShipOn;uniform vec4 uShip;uniform float uH;uniform sampler2D uShL;uniform vec4 uHole;uniform vec2 uRes;uniform float uPp,uBg;',
+'uniform float uShipOn;uniform vec4 uShip;uniform float uH;uniform sampler2D uShL;uniform vec4 uHole;uniform vec2 uRes;uniform float uPp,uBg;uniform float uStg,uTanS;uniform mat3 uWMs,uSMs;',
 'out vec4 vC;out float vR;out vec2 vP;',
 'float h1(float n){return fract(sin(n)*43758.5453);}',
 'void main(){vec3 w=uE2W*aD;w.y+=.0003/(w.y*8.+.25);vec3 c=uW2C*w;gl_PointSize=1.;gl_Position=vec4(2.,2.,2.,1.);vC=vec4(0.);vR=1.;vP=vec2(9.,0.);if(c.z>-.02||w.y<.0012)return;',
 ' vec2 q=c.xy/-c.z/uTan/vec2(uAsp,1.);if(abs(q.x)>1.06||abs(q.y)>1.06)return;',
-' if(uDeckOn>.35){vec3 s=uW2S*w;float yaw=atan(s.x,-s.z)*57.29578,pit=asin(clamp(s.y,-1.,1.))*57.29578;if(pit<34.9){float a=textureLod(uDkA,vec2((yaw+100.)/200.,(35.-pit)/100.),0.).a;if(a>.6)return;}}',
+' float ho=1.;vec3 cs=vec3(q*vec2(uAsp,1.)*uTanS,-1.);if(uStg>.5){float y=(uWMs*normalize(cs)).y;if(y<=0.)return;ho=smoothstep(.0,.07,y);}',
+' if(uDeckOn>.35){vec3 s=uStg>.5?normalize(uSMs*cs):uW2S*w;float yaw=atan(s.x,-s.z)*57.29578,pit=asin(clamp(s.y,-1.,1.))*57.29578;if(pit<34.9){float a=textureLod(uDkA,vec2((yaw+100.)/200.,(35.-pit)/100.),0.).a;if(a>.6)return;}}',
 ' if(uShipOn>0.&&w.z<-.02){float tt=-uShip.x/w.z;vec2 uv=vec2((w.x*tt-uShip.y)/uShip.z+.5,1.-(w.y*tt+uH)/uShip.w);if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.&&textureLod(uShL,uv,0.).a>.5)return;}',
 ' float air=1./(max(w.y,0.)+.045);float ext=exp2(-.17*air);float m=aM.x;',
 ' vec4 P=vec4(0.),Q=vec4(1.);bool per=aM.z>=0.;float pp=0.;if(per){ivec2 k=ivec2(int(aM.z)%64,int(aM.z)/64);P=texelFetch(uPpl,k,0);Q=texelFetch(uPpl,k+ivec2(0,8),0);pp=uPp;',  /* 人の星: r=名前がともった明るさ g=言葉を読んだ b=今 a=いま見分けたい度合い / 下半分=国の色 */
@@ -170,7 +171,7 @@ var SV=HD+[
 ' float fl=pow(10.,-.4*(m-2.));float bo=1.+P.r*3.6+P.g*1.8+P.b*9.;',
 ' float tw=1.;{float k=clamp(air*.055,.05,.62);float s=aM.y*97.;tw=1.+k*(sin(uT*(5.+h1(s)*7.)+s)*.55+sin(uT*(11.+h1(s+3.)*9.)+s*3.)*.45);}',
 ' float e=uGain*pow(fl*bo,.66)*ext*vis*tw*smoothstep(8.6,4.6,m-(bo-1.)*.6);',
-' float em=per?mix(1.,.10+.90*P.a,pp):mix(1.,uBg,uPp);e*=em;',
+' float em=per?mix(1.,.10+.90*P.a,pp):mix(1.,uBg,uPp);e*=em*ho;',
 ' float rad=(.50+.62*pow(fl*bo*min(1.,ext*1.6),.27))*uPx*(1.+.46*pp*(.35+.65*P.a));e*=min(1.,rad*rad/.46);rad=max(rad,.68);vR=rad;vP=vec2(9.+11.*pp,pp*P.a*smoothstep(.34,.85,P.a)*(1.+.8*P.b));gl_PointSize=min(ceil(rad*vP.x),200.);',
 ' vec3 col=aC;col=mix(col,vec3(1.,.80,.52),clamp(P.r*.55+P.g*.5+P.b*.4,0.,.75)*(1.-pp));col=mix(col,Q.rgb*Q.rgb*1.25,pp*.86);col*=mix(vec3(1.),vec3(1.,.74,.48),clamp(1.-ext,0.,.85));',
 ' float dm=1.;vec2 sp=(q*.5+.5)*uRes;if(uHole.z>0.){vec2 z=(sp-uHole.xy)/uHole.zw;dm=mix(1.,smoothstep(.55,1.7,length(z)),uDim);}',
@@ -338,13 +339,13 @@ function Sky(canvas,cfg){
   function alloc(w,h){[S].concat(mipsB).forEach(function(t){if(t){gl.deleteTexture(t.t);gl.deleteFramebuffer(t.f)}});S=target(w,h);mipsB=[];var a=w,b=h;for(var i=0;i<6;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);if(b<8||a<8)break;mipsB.push(target(a,b))}}
 
   /* ---------- 視線 ---------- */
-  this.view={yaw:0,pitch:0,roll:0,fov:60,swR:0,swP:0};
+  this.view={yaw:0,pitch:0,roll:0,fov:60,swR:0,swP:0};this.stage=null;   /* stage: 海と甲板だけを別の視線で写す時の {yaw,pitch,fov}。星だけを近くへ寄せられる */
   this.setCam=function(){var v=this.view,L=mul(ry(-v.yaw*D2R),rx(v.pitch*D2R));
     /* 船の揺れを、甲板と水平線へ半分ずつ分ける(人の体は、どちらにも少しだけ付いていく) */
     var sw=mul(rz(v.swR*D2R),rx(v.swP*D2R)),half=mul(rz(v.swR*.45*D2R),rx(v.swP*.45*D2R)),rest=mul(rz(-v.swR*.55*D2R),rx(-v.swP*.55*D2R));
-    this.WM=mul(half,mul(L,rz(v.roll*D2R)));this.SM=mul(rest,mul(L,rz(v.roll*D2R)));this.W2C=tr(this.WM);this.S2C=tr(this.SM);this.W2S=mul(this.SM,this.W2C);this.tan=Math.tan(v.fov*D2R/2);sw=null};
+    this.WM=mul(half,mul(L,rz(v.roll*D2R)));this.SM=mul(rest,mul(L,rz(v.roll*D2R)));this.W2C=tr(this.WM);this.S2C=tr(this.SM);this.W2S=mul(this.SM,this.W2C);this.tan=Math.tan(v.fov*D2R/2);var g=this.stage;if(g){L=mul(ry(-g.yaw*D2R),rx(g.pitch*D2R));sw=v.sg==null?1:v.sg;half=mul(rz(v.swR*.45*sw*D2R),rx(v.swP*.45*sw*D2R));rest=mul(rz(-v.swR*.55*sw*D2R),rx(-v.swP*.55*sw*D2R));this.WMs=mul(half,L);this.SMs=mul(rest,L);this.S2C=tr(this.SMs);this.tanS=Math.tan(g.fov*D2R/2)}else{this.WMs=this.WM;this.SMs=this.SM;this.tanS=this.tan}};
   /* 世界の向き → 画面(CSS px)。後ろなら null */
-  this.toScr=function(w,ship){var c=mv(ship?this.S2C:this.W2C,w);if(c[2]>-.03)return null;var k=1/(-c[2]*this.tan),asp=this.W/this.H;return[(c[0]*k/asp*.5+.5)*this.W,(.5-c[1]*k*.5)*this.H]};
+  this.toScr=function(w,ship){var c=mv(ship?this.S2C:this.W2C,w);if(c[2]>-.03)return null;var k=1/(-c[2]*(ship?this.tanS:this.tan)),asp=this.W/this.H;return[(c[0]*k/asp*.5+.5)*this.W,(.5-c[1]*k*.5)*this.H]};
   this.toDir=function(x,y){var asp=this.W/this.H,q=[(x/this.W*2-1)*asp*this.tan,(1-y/this.H*2)*this.tan,-1],l=Math.hypot(q[0],q[1],1);return mv(this.WM,[q[0]/l,q[1]/l,-1/l])};
 
   /* ---------- 一枚描く ---------- */
@@ -352,15 +353,15 @@ function Sky(canvas,cfg){
   this.draw=function(o){
     if(self.lost)return;var u,W=self.W,H=self.H;
     gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,S.f);gl.viewport(0,0,S.w,S.h);
-    u=use(P.world);gl.uniform2f(u.uRes,S.w,S.h);gl.uniform1f(u.uTan,self.tan);gl.uniform1f(u.uT,o.seaT);gl.uniform1f(u.uAdv,o.adv);gl.uniform1f(u.uH,o.eye);gl.uniform1f(u.uSky,o.sky);gl.uniform1f(u.uMW,o.mw);gl.uniform1f(u.uExpo,o.shipGain||1);gl.uniform1f(u.uBrK,.62*sm(1.5,7,o.lim));
-    gl.uniformMatrix3fv(u.uWM,false,self.WM);gl.uniformMatrix3fv(u.uSM,false,self.SM);gl.uniformMatrix3fv(u.uW2G,false,self.W2G);
+    u=use(P.world);gl.uniform2f(u.uRes,S.w,S.h);gl.uniform1f(u.uTan,self.tanS);gl.uniform1f(u.uT,o.seaT);gl.uniform1f(u.uAdv,o.adv);gl.uniform1f(u.uH,o.eye);gl.uniform1f(u.uSky,o.sky);gl.uniform1f(u.uMW,o.mw);gl.uniform1f(u.uExpo,o.shipGain||1);gl.uniform1f(u.uBrK,.62*sm(1.5,7,o.lim));
+    gl.uniformMatrix3fv(u.uWM,false,self.WMs);gl.uniformMatrix3fv(u.uSM,false,self.SMs);gl.uniformMatrix3fv(u.uW2G,false,self.W2G);
     bind(0,u.uMwT,mwT);bind(1,u.uWav,wvT);bind(2,u.uNz,nzT);bind(3,u.uShL,T.shL);bind(4,u.uShN,T.shN);bind(5,u.uDkA,T.dkA);bind(6,u.uDkB,T.dkB);bind(7,u.uDkC,T.dkC);bind(9,u.uAr,arT||blk);gl.uniform4fv(u.uArB,arB);gl.uniform1f(u.uArK,arT&&o.area||0);
     var sh=o.ship&&self.has.ship?o.ship:null,dk=o.deck&&self.has.deck?o.deck:null;gl.uniform1f(u.uShipOn,sh?1:0);gl.uniform1f(u.uDeckOn,dk?(o.deckA==null?1:o.deckA):0);
     if(sh){gl.uniform4f(u.uShip,sh.D,sh.x,sh.w,sh.h);gl.uniform2f(u.uShS,sh.Sl,sh.Sn);gl.uniform1f(u.uShLit,sh.lit);gl.uniform3f(u.uShipB,sh.texW,0,0)}
     if(dk){gl.uniform3fv(u.uLamp,dk.lamp);gl.uniform3fv(u.uFlood,dk.flood);gl.uniform3fv(u.uStr,dk.string);gl.uniform3fv(u.uNight,dk.night);gl.uniform3fv(u.uStern,dk.stern);gl.uniform3fv(u.uSpill,dk.spill)}
     gl.uniform4fv(u.uBr,brA);gl.uniform3fv(u.uBrC,brC);tri();
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
-    if(o.lim>-3){u=use(P.star);gl.uniformMatrix3fv(u.uE2W,false,self.E2W);gl.uniformMatrix3fv(u.uW2C,false,self.W2C);gl.uniformMatrix3fv(u.uW2S,false,self.W2S);gl.uniform1f(u.uTan,self.tan);gl.uniform1f(u.uAsp,W/H);gl.uniform1f(u.uT,o.t);gl.uniform1f(u.uLim,o.lim);
+    if(o.lim>-3){u=use(P.star);gl.uniformMatrix3fv(u.uE2W,false,self.E2W);gl.uniformMatrix3fv(u.uW2C,false,self.W2C);gl.uniformMatrix3fv(u.uW2S,false,self.W2S);gl.uniform1f(u.uTan,self.tan);gl.uniform1f(u.uStg,self.stage?1:0);gl.uniform1f(u.uTanS,self.tanS);gl.uniformMatrix3fv(u.uWMs,false,self.WMs);gl.uniformMatrix3fv(u.uSMs,false,self.SMs);gl.uniform1f(u.uAsp,W/H);gl.uniform1f(u.uT,o.t);gl.uniform1f(u.uLim,o.lim);
       gl.uniform1f(u.uPx,self.dpr*self.q*(o.starPx||1));gl.uniform1f(u.uGain,o.starGain);gl.uniform1f(u.uDim,o.dim||0);gl.uniform1f(u.uPp,o.pp||0);gl.uniform1f(u.uBg,o.bg==null?1:o.bg);var hl=o.hole;gl.uniform4f(u.uHole,hl?hl[0]:0,hl?H-hl[1]:0,hl?hl[2]:0,hl?hl[3]:0);gl.uniform2f(u.uRes,W,H);
       bind(5,u.uDkA,T.dkA);gl.uniform1f(u.uDeckOn,dk?(o.deckA==null?1:o.deckA):0);bind(3,u.uShL,T.shL);gl.uniform1f(u.uShipOn,sh?1:0);if(sh)gl.uniform4f(u.uShip,sh.D,sh.x,sh.w,sh.h);gl.uniform1f(u.uH,o.eye);bind(8,u.uPpl,pplT);gl.bindVertexArray(sVao);gl.drawArrays(gl.POINTS,0,self.nStars)}
     if(ribN){u=use(P.rib);gl.uniform2f(u.uRes,W,H);upload(rib,ribA,ribN);gl.drawArrays(gl.TRIANGLES,0,ribN/7)}
