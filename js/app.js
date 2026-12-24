@@ -37,7 +37,7 @@ function letterURL(L){return location.origin+location.pathname+'#m='+b64e(JSON.s
 /* ---------- 国の星座 ----------
    実在の星を、国ごとに近いものどうしで束ね、最も短い線で結ぶ。空は本物のまま、星座だけが私たちのもの。
    日本は人数が多いので右手の空にひとまとまり、ほかの 11 か国は正面から左に並ぶ */
-var FIGS=[],FIG={};
+var FIGS=[],FIG={},FAR=+Q.get('far')||.45;
 function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
 function assign(stars){
   var by={},R=K.rng(37);P.forEach(function(p){(by[p.cc]=by[p.cc]||[]).push(p)});
@@ -48,7 +48,9 @@ function assign(stars){
     L.sort(function(p,q){return p[ax]-q[ax]});split(L.slice(0,n),g.slice(0,k));split(L.slice(n),g.slice(k))}
   var ot=['cl','mz','pw','cm','ca','mn','es','nz','do','gr','jm'].filter(function(c){return by[c]});stars.sort(function(a,b){return a.yaw-b.yaw});
   var nj=by.jp?by.jp.length:0,no=stars.length-nj;if(ot.length)split(stars.slice(0,no),ot);if(nj)give(stars.slice(no),'jp');
-  FIGS.forEach(function(f){var L=f.S,inn=[L[0]],out=L.slice(1);while(out.length){var b=-2,bi=0,bj=0;for(var i=0;i<inn.length;i++)for(var j=0;j<out.length;j++){var d=dot(inn[i].w,out[j].w);if(d>b){b=d;bi=i;bj=j}}f.E.push({a:inn[bi],b:out[bj],t:1e9});inn.push(out.splice(bj,1)[0])}});
+  FIGS.forEach(function(f){var L=f.S,inn=[L[0]],out=L.slice(1);while(out.length){var b=-2,bi=0,bj=0;for(var i=0;i<inn.length;i++)for(var j=0;j<out.length;j++){var d=dot(inn[i].w,out[j].w);if(d>b){b=d;bi=i;bj=j}}f.E.push({a:inn[bi],b:out[bj],t:1e9});inn.push(out.splice(bj,1)[0])}
+    /* 人数の多い国は、引いた眺めでは近い星どうしだけを結ぶ。線より人が目に入るように。近づけば全部つながる */
+    if(L.length>24)f.E.slice().sort(function(p,q){return dot(p.a.w,p.b.w)-dot(q.a.w,q.b.w)}).slice(0,Math.round(f.E.length*FAR)).forEach(function(e){e.far=1})});
   /* 名前を置く側: 右・左・下・上のうち、その星から出る線と重ならない順 */
   FIGS.forEach(function(f){f.S.forEach(function(s){var c=Math.cos(s.alt*D2R),d=[[1,0],[-1,0],[0,-1],[0,1]].map(function(v,i){var m=i*.12;f.E.forEach(function(e){var o=e.a===s?e.b:e.b===s?e.a:null;if(!o)return;var x=(o.yaw-s.yaw)*c,y=o.alt-s.alt,l=Math.hypot(x,y)||1,k=(x*v[0]+y*v[1])/l;m+=i<2?Math.max(0,k-.55)*4:Math.max(0,k-.1)*2.2});return[m,i]}).sort(function(a,b){return a[0]-b[0]});P[s.p].ord=d.map(function(q){return q[1]});P[s.p].pos=P[s.p].ord[0]})});}
 /* 国の名前を置く所: 星にも線にも重ならない、その星座のそばのいちばん広い隙間。画面の大きさで文字の幅(度)が変わるので、そのつど探す */
@@ -68,7 +70,7 @@ catch(e){document.body.classList.remove('is-loading');$('nogl').hidden=false;$('
 var deckJ=null,shipJ=null;
 P.forEach(function(p,i){p.star=S.people[i%S.people.length];p.la=0;p.laT=0;p.lit=0;p.rest=.10+.30*Math.pow((i*.61803)%1,1.7);p.flash=0;p.glow=0;p.vis=0;var t=parseInt(p.tint.slice(1),16),k=(512+i)*4;S.ppl[k]=t>>16;S.ppl[k+1]=t>>8&255;S.ppl[k+2]=t&255;S.ppl[k+3]=255});
 FIGS.forEach(function(f){var t=parseInt(f.tint.slice(1),16);f.col=hex(f.tint);f.sr=[t>>16,t>>8&255,t&255].map(function(v){return v/255})});
-var wrote=(store('wrote')||[]).filter(function(i){return P[i]}),readN=0;wrote.forEach(function(i){P[i].lit=1});
+var wrote=(store('wrote')||[]).filter(function(i){return P[i]});wrote.forEach(function(i){P[i].lit=1});
 
 /* ---------- 画面の大きさと、見上げる角度 ---------- */
 var V={},dprMax=2,q=1;
@@ -102,7 +104,6 @@ function pathTo(d){var c=clamp(RAD[0]*d[0]+RAD[1]*d[1]+RAD[2]*d[2],-1,1),t=nrm([
 function onPath(m,a){var c=Math.cos(a),s=Math.sin(a);return[RAD[0]*c+m.t[0]*s,RAD[1]*c+m.t[1]*s,RAD[2]*c+m.t[2]*s]}
 var qi=0,flying={};
 function nextPerson(cc){var A=cc?P.filter(function(p){return p.cc===cc}):P;for(var r=0;r<2;r++){for(var i=0;i<A.length;i++){var p=A[i];if(!p.read&&!p.seen&&!flying[p.id]){p.seen=1;return p}}A.forEach(function(p){p.read=p.seen=0})}return A[qi++%A.length]}
-function inView(m){return S.toScr(m)}
 /* 言葉を連れた流星。画面の見やすい所を、押せる速さで横切る */
 function spawn(o){
   o=o||{};var p=o.p||nextPerson(lit&&lit.cc),tries=0,m=null,yaw=cam.yaw,hf=Math.atan(S.tan*W/H)*R2D;
@@ -125,11 +126,11 @@ function drawTail(m,a,al,k,col,w){ /* 頭から尾へ: 白 → 青緑 → 藍。
 function stepMets(dt,rdt){
   for(var i=mets.length-1;i>=0;i--){var m=mets[i];m.a+=m.v*dt*(1+.0*m.u);m.u=(m.a-m.a0)/(m.a1-m.a0);
     if(m.u>=1){mets.splice(i,1);delete flying[m.p.id];continue}
-    var h=onPath(m,m.a),s=S.toScr(h),f=Math.min(sm(0,.10,m.u),1-sm(.80,1,m.u))*L.mets;if(s&&HOLD&&!HOLD.closing){var hc=HOLD.C,inn=s[0]>hc.x0-60&&s[0]<hc.x1+60&&s[1]>hc.y0-40&&s[1]<hc.y1+Math.max(90,W*.3*(mob?1:0));m.h=(m.h==null?1:m.h)+((inn?.0:1)-(m.h==null?1:m.h))*(1-Math.exp(-rdt*4))}else m.h=m.h==null?1:m.h+(1-m.h)*(1-Math.exp(-rdt*2));f*=m.h;m.f=f;m.s=s;if(!s)continue;
+    var h=onPath(m,m.a),s=S.toScr(h),f=Math.min(sm(0,.10,m.u),1-sm(.80,1,m.u))*L.mets;if(m.named&&lit&&m.p.cc!==lit.cc&&st==='sky'&&!HOLD)m.g=(m.g==null?1:m.g)-rdt*2.6;if(m.g<=0){mets.splice(i,1);delete flying[m.p.id];continue}if(m.g<1)f*=m.g;if(s&&HOLD&&!HOLD.closing){var hc=HOLD.C,inn=s[0]>hc.x0-60&&s[0]<hc.x1+60&&s[1]>hc.y0-40&&s[1]<hc.y1+Math.max(90,W*.3*(mob?1:0));m.h=(m.h==null?1:m.h)+((inn?.0:1)-(m.h==null?1:m.h))*(1-Math.exp(-rdt*4))}else m.h=m.h==null?1:m.h+(1-m.h)*(1-Math.exp(-rdt*2));f*=m.h;m.f=f;m.s=s;if(!s)continue;
     drawTail(m,m.a,f*1.15*m.big,m.big,m.col,1.15*m.big*(mob?1:1.12));
     var b=m.big;S.point(s[0],s[1],1.25*b,m.col[0]*1.1,m.col[1],m.col[2]*.9,3.6*f*b);S.point(s[0],s[1],4.2*b,m.col[0],m.col[1]*.8,m.col[2]*.55,.13*f*b);
     if(dt>0&&Math.random()<dt*34*f){var p=S.toScr(onPath(m,m.a-Math.random()*.02))||s;spark(p[0],p[1],(Math.random()-.5)*16,6+Math.random()*16,.5+Math.random()*.8,.5+Math.random()*.5,m.col,1.2)}
-    if(m.named){var la=sm(.05,.16,m.u)*(1-sm(.84,.97,m.u))*(HOLD?.0:1)*L.mets,fl=s[0]>W-S.labelW(m.p.id)-26;S.label(m.p.id,s[0]+(fl?-13:13),s[1]+1,[1,.965,.90],la,fl)}
+    if(m.named){var la=sm(.05,.16,m.u)*(1-sm(.84,.97,m.u))*(HOLD?.0:1)*L.mets*(m.g<1?m.g:1),fl=s[0]>W-S.labelW(m.p.id)-26;S.label(m.p.id,s[0]+(fl?-13:13),s[1]+1,[1,.965,.90],la,fl)}
   }
   for(i=streaks.length-1;i>=0;i--){var r=streaks[i];if(T<r.at&&!r.on)continue;r.on=1;if(!r.end){r.a+=r.v*dt;if(r.a>=r.a1){r.a=r.a1;r.end=1e-6}}else r.end+=dt;
     var fa=r.end?1-sm(0,.42,r.end):1;if(fa<=0){streaks.splice(i,1);continue}
@@ -203,7 +204,7 @@ function cap(lines,o){var c=$('cap');o=o||{};tipOn=false;var old=[].slice.call(c
   if(!lines){setTimeout(function(){old.forEach(function(s){s.remove()})},750);return}
   var go=function(){old.forEach(function(s){s.remove()});c.className='cap'+(o.cls?' '+o.cls:'');lines.forEach(function(t,i){var s=document.createElement('span');s.textContent=t;c.appendChild(s);setTimeout(function(){if(s.isConnected)s.classList.add('on')},60+(o.gap||0)*i*1000)})};if(old.length)setTimeout(go,o.now?0:520);else go()}
 var toT=0;function toast(s,ms){var t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toT);toT=setTimeout(function(){t.classList.remove('on')},ms||4600)}
-var byKey=0;addEventListener('keydown',function(){byKey=1},true);addEventListener('pointerdown',function(){byKey=0},true);
+var byKey=0;addEventListener('keydown',function(e){if(e.key==='Tab')byKey=1},true);addEventListener('pointerdown',function(){byKey=0},true);
 function act(on){var a=$('act');if(on){a.hidden=false;void a.offsetWidth;a.classList.add('on');if(byKey)$('bWrite').focus({preventScroll:true})}else{if(byKey&&a.contains(document.activeElement)&&st!=='write'){$('bNext').inert=false;$('bNext').focus({preventScroll:true})}a.classList.remove('on');setTimeout(function(){if(!a.classList.contains('on'))a.hidden=true},700)}}
 
 /* ---------- 幕開け ---------- */
@@ -224,25 +225,25 @@ function starsRise(){st='rise';snd('starsRise',5);snd('scene','stars');L.rise=T;
   at(LETTER?4.6:4.0,LETTER?arrive:rollCall)}
 /* 点呼: 176 の星に、176 人の名前が一度ずつ灯る */
 function rollCall(){st='roll';$('top').classList.add('on');$('top').inert=false;var R=K.rng(9),o=P.map(function(p,i){return{p:p,k:p.star.k+R()*26}}).sort(function(a,b){return a.k-b.k}),span=3.3,k=0;
-  o.forEach(function(e,i){var t=Math.pow(i/o.length,.72)*span;e.p.rt=T+t;at(t,function(){e.p.la=1;e.p.laT=T+(mob?1.5:1.7);e.p.glow=1;if(i%3===0)snd('name',k++)})});
+  o.forEach(function(e,i){var t=Math.pow(i/o.length,.72)*span;var say=Math.random()*(N<40?1:mob?3:4)<1;e.p.rt=T+t;at(t,function(){if(say){e.p.la=1;e.p.laT=T+(mob?1.5:1.7)}e.p.glow=1;if(i%3===0)snd('name',k++)})});
   L.ppT=1;rollT=T+span+3;
   if(!RM&&W/H<.8){cam.ty=13;cam.slow=.35;at(1.7,function(){cam.ty=-9});at(3.8,function(){cam.ty=0;})}
   at(1.9,function(){wave(mob?5:8,1.6)});
-  at(2.9,function(){$('bSkip').hidden=true;st='sky';cam.slow=null;at(.9,function(){if(st==='sky'&&!HOLD)turnOn(nextFig())});at(1.7,sayTip)})}
+  at(2.9,function(){$('bSkip').hidden=true;st='sky';cam.slow=null;at(1.7,sayTip)})}
 /* 点呼を見ていない人(手紙から来た人・飛ばした人)にも、同じ空から始める */
-function linkUp(){L.ppT=1;at(1.0,function(){if(st==='sky'&&!HOLD&&!lit)turnOn(nextFig())})}
+function linkUp(){L.ppT=1}
 function sayTip(){if(tip||st!=='sky'||HOLD)return;tip=1;cap(['Every star is one of us. Tap one.'],{cls:'tip'});tipOn=true;at(8,function(){if(tipOn)cap(null)})}
 var tipOn=false,rollT=-1;
-var tip=0,nextAt=1e9,waveAt=1e9,nameAt=0;
+var tip=0,tipT=0,nextAt=1e9,waveAt=1e9;
 function skip(){if(st==='gate'||!$('bSkip')||$('bSkip').hidden)return;dropAfter();cap(null);$('bSkip').hidden=true;L.deck=1;L.mode='deck';L.fade=Math.max(L.fade,.001);L.fadeTo=1;L.fadeV=2;L.lampsT=L.floodT=L.strT=0;L.rise=T-3;cam.fov=cam.tf=V.fov;cam.tp=V.sky;cam.ty=0;cam.slow=null;if(RM)cam.pitch=V.sky;snd('scene','stars');$('top').classList.add('on');$('top').inert=false;
   if(LETTER)at(.8,arrive);else{st='sky';linkUp();nextAt=T+.6;wave(4,1.4);at(.8,sayTip)}}
 
 /* ---------- 言葉をひらく ---------- */
 function openPerson(p,from,how,m){
-  if(HOLD||st==='write')return;st='read';p.read=1;readN++;tip=1;delete flying[p.id];if(m){var i=mets.indexOf(m);if(i>=0)mets.splice(i,1)}
+  if(HOLD||st==='write')return;st='read';p.read=1;tip=1;delete flying[p.id];if(m){var i=mets.indexOf(m);if(i>=0)mets.splice(i,1)}
   snd('catchStar',clamp(from[0]/W*2-1,-1,1));burst(from[0],from[1],26,[1,.88,.66],90);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
   hold({p:p,name:p.name,place:p.country,placeTx:p.country,tint:FIG[p.cc].sr,text:p.en,orig:p.text,cjk:false,from:from,lead:how==='far'?.8:.95,pace:how==='far'?.8:1,onReady:function(){
-    $('bWrite').textContent='Write to '+p.name;$('bLet').textContent='Let it go';act(true)}});
+    $('bWrite').textContent='Write to '+p.name;$('bLet').textContent='Back to the sky';act(true)}});
   cur={name:p.name,p:p,quote:p.en}}
 /* 届いた手紙: 一つだけ、大きな星がこちらへ落ちてくる */
 function arrive(){st='arrive';$('bSkip').hidden=true;$('top').classList.add('on');$('top').inert=false;var m=spawn({p:P[starFor(LETTER.from)],yaw:0,pitch:26,big:1.7,force:1});m.named=0;m.v*=.72;snd('arrive');wave(5,2.2);
@@ -295,7 +296,7 @@ var codaDone=0;
 /* ---------- 外へ: 今夜、同じ三つ星を ---------- */
 var CODA=null;
 function coda(){if(codaDone||st!=='sky'||HOLD)return;codaDone=1;st='coda';if(focus)unfocus();L.ppT=0;lit=null;var d=new Date(),md=(d.getMonth()+1)*100+d.getDate(),on=md>=1120||md<=405;CODA={t:0};cam.ty=2.5;cam.tp=mob?22:V.sky+(short?6:3);cam.slow=.6;if(RM){cam.yaw=cam.ty;cam.pitch=cam.tp}snd('scene','ending');at(1.2,function(){L.daT=0});  /* 甲板が消えて、星だけが残る */
-  cap(on?FACT.coda:FACT.codaOff,{cls:'coda',gap:1.8});at(9.6,function(){L.daT=1;L.ppT=1;cap(null);cam.tp=V.sky;cam.ty=0;st='sky';CODA.end=1e-6;at(2.2,function(){if(st==='sky'&&!HOLD)turnOn(nextFig())});snd('scene','stars');at(1.6,function(){cam.slow=null})})}
+  cap(on?FACT.coda:FACT.codaOff,{cls:'coda',gap:1.8});at(9.6,function(){L.daT=1;L.ppT=1;cap(null);cam.tp=V.sky;cam.ty=0;st='sky';CODA.end=1e-6;litAt=T+2.2;snd('scene','stars');at(1.6,function(){cam.slow=null})})}
 
 /* ---------- 一度に、一つの国 ----------
    空に線と名前が出るのは、いつも一つの国だけ。待っていれば次の国へ移り、空を動かせば、見ている先の国がともる。
@@ -304,7 +305,7 @@ var focus=null,lit=null,litAt=1e9,touchT=-99,panTo=null,bOne=$('bFind'),oneOn=fa
 function turnOn(f,wait){if(!f||lit===f)return;wait=wait||0;lit=f;f.on=T;litAt=T+wait+9.6;f.t=T+wait+.55;if(f.em<.08)f.E.forEach(function(e,j){e.t=T+wait+.1+j/f.E.length*.8});nextAt=T+wait+1.2;at(wait+.1,function(){if(lit===f&&st==='sky'&&!HOLD)snd('name',FIGS.indexOf(f))})}
 /* その国を画面に入れるのに、あと何度まわればいいか */
 function shiftTo(f){var hf=Math.atan(S.tan*W/H)*R2D*.80,c=cam.ty;if(f.y1-f.y0>hf*1.8){var d=f.my-c,k=hf*.35;return Math.abs(d)<k?0:d-k*Math.sign(d)}return f.y0<c-hf?f.y0-c+hf:f.y1>c+hf?f.y1-c-hf:0}
-function nextFig(){var still=RM||T-touchT<9,b=null,bs=1e9;FIGS.forEach(function(f){if(f===lit)return;var d=Math.abs(shiftTo(f));if(d>(still?2:30))return;var s=f.on==null?d+Math.abs(f.my-cam.ty)*.3:1000+f.on+d*.3;if(s<bs){bs=s;b=f}});
+function nextFig(){var still=RM||T-touchT<9||cam.fov<V.fov*.9,b=null,bs=1e9;FIGS.forEach(function(f){if(f===lit)return;var d=Math.abs(shiftTo(f));if(d>(still?2:30))return;var s=f.on==null?d+Math.abs(f.my-cam.ty)*.3:1000+f.on+d*.3;if(s<bs){bs=s;b=f}});
   if(b&&!still&&shiftTo(b))panTo=clamp(cam.ty+shiftTo(b),-52,58);return b}
 function nearFig(){var c=dirOf(cam.yaw,Math.max(26,cam.pitch+(cam.fov>V.fov*.9?7:0))),b=null,bd=-2;FIGS.forEach(function(f){var d=dot(dirOf(f.my,f.ma),c)+(f===lit?.012:0);if(d>bd){bd=d;b=f}});return b}
 function fitFig(f,who){var y=who?who.star.yaw:f.my,a=who?who.star.alt:f.ma,asp=W/H,big=f.S.length>24,mx=V.fov*(!mob?.76:big?.46:.80),need=0;
@@ -318,11 +319,11 @@ function unfocus(){focus=null;cam.tf=V.fov;cam.tp=V.sky;cam.ty=clamp(cam.ty,-48,
 /* 線: 両端の星のすぐ手前で止める */
 function line(a,b,c,al,w,gap){var dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<gap*2.4)return;var k=gap/l,x0=a[0]+dx*k,y0=a[1]+dy*k,x1=b[0]-dx*k,y1=b[1]-dy*k;S.ribbon([[x0,y0,w,c[0],c[1],c[2],al],[(x0+x1)/2,(y0+y1)/2,w,c[0],c[1],c[2],al],[x1,y1,w,c[0],c[1],c[2],al]])}
 function drawFigs(dt){var k0=L.pp*(1-.96*L.dim);if(L.mode!=='deck')return;FIGS.forEach(function(f,fi){var on=st!=='list'&&(focus?f.cc===focus:f===lit&&T>f.t-.6),r=function(v){return 1-Math.exp(-dt*(on?3.2:v))};
-  f.em+=((on?1:0)-f.em)*r(2.4);f.se+=((on?1:focus?.5:1)-f.se)*r(1.8);f.up=f.up==null?0:f.up+((on?(!focus&&f.S.length>24?.6:1):0)-f.up)*r(1.8);f.cm+=((on?1:0)-f.cm)*r(1.6);f.scr=[];f.lp=null;if(k0<.01||f.em<.015)return;
+  f.em+=((on?1:0)-f.em)*r(2.4);f.se+=((on?1:focus?.5:lit?.74:1)-f.se)*r(1.8);f.fz=(f.fz||0)+((focus===f.cc?1:0)-(f.fz||0))*r(2);f.up=f.up==null?0:f.up+((on?(!focus&&f.S.length>24?.6:1):0)-f.up)*r(1.8);f.cm+=((on?1:0)-f.cm)*r(1.6);f.scr=[];f.lp=null;if(k0<.01||f.em<.015)return;
   var al=(focus?.17:(hovF===f?.19:.13)*(f.S.length>24?.62:1))*f.em*k0;f.al=f.al==null?al:f.al+(al-f.al)*(1-Math.exp(-dt*6));
-  f.E.forEach(function(e){var u=sm(0,.55,T-e.t);if(u<=0)return;var a=S.toScr(e.a.w),b=S.toScr(e.b.w);if(!a||!b||(a[0]<-40&&b[0]<-40)||(a[0]>W+40&&b[0]>W+40))return;f.scr.push([a,b]);if(u<1)b=[lerp(a[0],b[0],u),lerp(a[1],b[1],u)];line(a,b,f.col,f.al*sm(14,70,Math.min(a[1],b[1])),mob?1.0:1.1,mob?7:8)});
+  f.E.forEach(function(e){var u=sm(0,.55,T-e.t);if(u<=0)return;var a=S.toScr(e.a.w),b=S.toScr(e.b.w);if(!a||!b||(a[0]<-40&&b[0]<-40)||(a[0]>W+40&&b[0]>W+40))return;if(on)f.scr.push([a,b]);var ea=e.far?f.fz:1;if(ea<.02)return;if(u<1)b=[lerp(a[0],b[0],u),lerp(a[1],b[1],u)];line(a,b,f.col,f.al*ea*sm(14,70,Math.min(a[1],b[1])),mob?1.0:1.1,mob?7:8)});
   if(focus)return;var la=sm(0,.9,T-f.t)*f.em*L.pp*Math.pow(1-L.dim,3);if(la<.03)return;var s=S.toScr(f.lab),w=S.labelW(N+fi);if(!s||s[1]<30||s[1]>H-60)return;var x=clamp(s[0]-w/2,16,W-w-16);if(Math.abs(x-s[0]+w/2)>w*.5+(f.S.length>24?W*.5:20))return;if(on)f.lp=[x,s[1]-14,w,28];
-  var bus=mets.some(function(m){return m.named&&m.s&&m.f>.1&&m.s[0]+S.labelW(m.p.id)+22>x&&m.s[0]-16<x+w&&Math.abs(m.s[1]-s[1])<24});f.mk=f.mk==null?1:f.mk+((bus?.12:1)-f.mk)*(1-Math.exp(-dt*(bus?12:3)));S.label(N+fi,x,s[1],f.sr,la*.95*f.mk)})}
+  var bus=mets.some(function(m){return m.named&&m.s&&m.f>.1&&m.s[0]+S.labelW(m.p.id)+22>x&&m.s[0]-16<x+w&&Math.abs(m.s[1]-s[1])<24});f.mk=f.mk==null?1:f.mk+((bus?0:1)-f.mk)*(1-Math.exp(-dt*(bus?12:3)));S.label(N+fi,x,s[1],f.sr,la*.95*f.mk)})}
 var look1=0,hovF=null,CREAM=[255,240,218];
 function pickFig(x,y){var b=null,bd=26;FIGS.forEach(function(f){if(f.lp&&x>f.lp[0]-8&&x<f.lp[0]+f.lp[2]+8&&y>f.lp[1]-8&&y<f.lp[1]+f.lp[3]+8){b=f;bd=-1}if(bd>0)(f.scr||[]).forEach(function(e){var a=e[0],c=e[1],dx=c[0]-a[0],dy=c[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1),d=Math.hypot(a[0]+dx*t-x,a[1]+dy*t-y);if(d<bd){bd=d;b=f}})});return b}
 
@@ -336,11 +337,10 @@ function fill(){var q=fold(lQ.value),B=$('lB');B.textContent='';B.className=q?'q
   if(q)P.filter(function(p){return fold(p.name).indexOf(q)===0}).sort(function(a,b){return a.name.localeCompare(b.name)}).slice(0,8).forEach(function(p){add(p.name,p.country,function(){closeList();call(p)},wrote.indexOf(p.id)>=0?'w':'')});
   var none=!B.firstChild;if(none){B.className='';var n=document.createElement('p');n.textContent='No one by that name. Try fewer letters, or a country.';B.appendChild(n);lands(add)}
   $('live').textContent=!q?'':none?'No one by that name.':B.children.length+' found'}
-lQ.addEventListener('input',fill);lQ.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();var b=lQ.value.trim()&&$('lB').querySelector('button');if(b)b.click()}});
+lQ.addEventListener('input',fill);lQ.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();var b=$('lB').className==='q'&&$('lB').querySelector('button');if(b)b.click()}});
 function openList(){if(HOLD||st!=='sky')return;cap(null);lQ.value='';fill();
-  var l=$('list');l.hidden=false;void l.offsetWidth;l.classList.add('on');$('top').classList.add('low');slowTo=.25;stBack=st;st='list';try{(matchMedia('(pointer:fine)').matches?lQ:$('lX')).focus({preventScroll:true})}catch(e){}}
-var stBack='sky';
-function closeList(){var l=$('list');$('top').classList.remove('low');lQ.blur();l.classList.remove('on');setTimeout(function(){l.hidden=true},720);slowTo=1;st='sky';nextAt=Math.max(nextAt,T+2);$('live').textContent='';if(byKey){bOne.inert=false;bOne.focus({preventScroll:true})}}
+  var l=$('list');l.hidden=false;void l.offsetWidth;l.classList.add('on');$('top').classList.add('low');slowTo=.25;st='list';try{(matchMedia('(pointer:fine)').matches?lQ:$('lX')).focus({preventScroll:true})}catch(e){}}
+function closeList(){var l=$('list');$('top').classList.remove('low');lQ.blur();l.classList.remove('on');setTimeout(function(){if(!l.classList.contains('on'))l.hidden=true},720);slowTo=1;st='sky';nextAt=Math.max(nextAt,T+2);$('live').textContent='';if(byKey){bOne.inert=false;bOne.focus({preventScroll:true})}}
 /* その人の星へ顔を向けると、星がこたえて落ちてくる */
 function call(p){st='turn';var s=p.star;if(!L.ppT)linkUp();setFocus(p.cc,mob&&FIG[p.cc].S.length>24?p:null);p.la=1;p.laT=T+3;p.flash=1;cap(null);
   at(RM?.8:1.55,function(){cam.slow=null;st='sky';var q=S.toScr(s.w)||[W/2,H*.3];openPerson(p,q,'far')})}
@@ -407,7 +407,7 @@ function drawBulbs(){drawStern();if(!deckJ||L.str<.004)return;var B=deckJ.string
     var z=clamp(H*.030/d/S.tan,.55,3.4),k=L.str*(.92+.08*Math.sin(T*2.3+i*1.7));S.point(s[0],s[1],z*.8,1,.72,.40,3.4*k);S.point(s[0],s[1],z*3.2,1,.55,.22,.06*k)}
   var R=[];for(i=0;i<n;i++){b=B[i];d=Math.hypot(b[0],b[1],b[2]);s=S.toScr([b[0]/d,(b[1]+.10)/d,b[2]/d],true);if(s)R.push([s[0],s[1],.8,.5,.36,.2,.07*L.str]);else if(R.length>1){S.ribbon(R);R=[]}else R=[]}if(R.length>1)S.ribbon(R)}
 function ease(k,to,v,dt){L[k]+=(to-L[k])*(1-Math.exp(-dt*v))}
-var here=$('here'),hereOn='',oneT=0,fAvg=16,fN=0,slowN=0,ready=false;
+var here=$('here'),hereOn='',oneT=0,fAvg=16,fN=0,ready=false;
 function frame(now){
   requestAnimationFrame(frame);if(S.lost||document.hidden)return;now/=1000;var dt=Math.min(.05,now-last||.016),raw=(now-last)*1000;last=now;T+=dt;
   /* 重い端末では、描く細かさを自動で下げる */
@@ -422,7 +422,8 @@ function frame(now){
   ['lamps','flood','str'].forEach(function(k){if(L[k+'T']!=null){ease(k,L[k+'T'],9,dt);if(L[k]<.003)L[k]=0}});
   if(L.rise!=null){var r=T-L.rise;L.lim=lerp(1.2,9.2,Math.pow(clamp(r/4.8,0,1),.82));L.sky=lerp(.42,1,sm(0,4.2,r));L.mw=.022*sm(1.6,6,r)}
   L.mets+=((st==='write'||st==='coda'?0:1)-L.mets)*(1-Math.exp(-dt*4));L.dim+=(L.dimTo-L.dim)*(1-Math.exp(-dt*3.2));L.flash=(L.flash||0)*Math.exp(-dt*3.4);L.da+=clamp(L.daT-L.da,-dt/3.6,dt/2.4);L.pp+=(L.ppT-L.pp)*(1-Math.exp(-dt*1.5));
-  if(st!=='sky'||HOLD){litAt=Math.max(litAt,T+4.5);panTo=null}
+  if(st!=='sky'||HOLD){litAt=lit?Math.max(litAt,T+4.5):T+1;panTo=null}if(nF())touchT=T;
+  if(!tip&&st==='sky'&&!HOLD&&L.pp>.6){if(!tipT)tipT=T+3;else if(T>tipT)sayTip()}   /* どの道から来た人にも、案内は一度だけ必ず出す */
   /* 画面の下に置くものは、いつも一つだけ */
   var so=st==='sky'&&!HOLD&&L.pp>.6&&tip&&!tipOn&&!$('toast').classList.contains('on')?(focus?2:1):0;if(so!==oneOn&&(!so||!oneT||T>oneT)){if(so&&oneOn){oneOn=0;oneT=T+.35}else{oneOn=so;if(so)bOne.textContent=so===2?'Back to everyone':'Find someone'}bOne.classList.toggle('on',!!oneOn);bOne.inert=!oneOn}
   var tc=$('top').classList,ti=!tc.contains('on')||tc.contains('low'),ni=st==='list'||st==='write'||!!(HOLD&&!HOLD.closing);if($('top').inert!==ti)$('top').inert=ti;if($('bNext').inert!==ni)$('bNext').inert=ni;tellBack();
@@ -431,7 +432,7 @@ function frame(now){
   S.begin();if(L.mode==='deck')drawBulbs();drawFigs(dt);
   /* 流れてくる調子 */
   if(st==='sky'&&!HOLD&&L.mode==='deck'){if(!focus&&L.ppT){
-      if(drag&&drag.mv>=9||cam.fov<V.fov*.9||T<look1)turnOn(nearFig());else if(T>litAt&&!mets.length){var nf=nextFig(),aw=panTo!=null?Math.abs(panTo-cam.ty)/7*.55:0;if(nf)turnOn(nf,aw);else litAt=T+5}
+      if(drag&&drag.mv>=9||T<look1||(cam.fov<V.fov*.9&&T-touchT<2))turnOn(nearFig());else if(T>litAt&&!mets.length&&!nF()){var nf=nextFig(),aw=panTo!=null?Math.abs(panTo-cam.ty)/7*.55:0;if(nf)turnOn(nf,aw);else litAt=T+5}
       if(panTo!=null){var pd=panTo-cam.ty;cam.ty+=clamp(pd,-6.5*dt,6.5*dt);if(cam.slow==null)cam.slow=.7;if(Math.abs(pd)<.05){panTo=null;cam.slow=null}}
       if(lit&&T>nextAt&&T<litAt-2.2&&!mets.length){var hy=Math.atan(S.tan*W/H)*R2D*.62,ok=spawn({yaw:clamp(lit.my-cam.yaw+(Math.random()-.5)*14,-hy,hy)});nextAt=T+(ok?4.3:.25)}}
     if(waveAt>1e8)waveAt=T+3;if(T>waveAt){if(!focus)wave(mob?4:7,1.5);waveAt=T+5+Math.random()*3.5}}
@@ -464,13 +465,16 @@ function resume(){$('gate').classList.add('off');$('gate').hidden=true;t0=T;L.de
 function img(u){return new Promise(function(ok,no){var i=new Image();i.decoding='async';i.onload=function(){(i.decode?i.decode():Promise.resolve()).then(function(){ok(i)},function(){ok(i)})};i.onerror=no;i.src=u})}
 function json(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
 var big=!phone&&Math.max(screen.width,screen.height)*(devicePixelRatio||1)>1600,fine=big||(devicePixelRatio>=2&&S.maxTex>=8192),v='?v='+(document.documentElement.getAttribute('data-v')||'1');
-var fonts=document.fonts?Promise.race([Promise.all(['200 40px Nunito','300 40px Nunito','400 20px Nunito','500 16px Nunito','400 20px "Zen Maru Gothic"'].map(function(f){return document.fonts.load(f,'Aあ')})),new Promise(function(r){setTimeout(r,3500)})]).catch(function(){}):Promise.resolve();
+var fontAll=document.fonts?Promise.all(['200 40px Nunito','300 40px Nunito','400 20px Nunito','500 16px Nunito','400 20px "Zen Maru Gothic"'].map(function(f){return document.fonts.load(f,'Aあ')})).catch(function(){}):Promise.resolve(),fontIn=0;fontAll.then(function(){fontIn=1});
+var fonts=Promise.race([fontAll,new Promise(function(r){setTimeout(r,3500)})]);
 var shipP=Promise.all([json('img/ship.json'+v),img('img/ship-lit-'+(big?3840:1920)+'.webp'+v),img('img/ship-night-1920.webp'+v)]).then(function(a){shipJ=a[0];shipJ.tex=a[1].naturalWidth;S.setImage('shL',a[1],true);S.setImage('shN',a[2],true);S.has.ship=true;setShip()}).catch(function(e){if(Q.get('debug'))console.warn('ship',e)});
 var deckP=Promise.all([json('img/deck.json'+v),img('img/deck-a-'+(fine?5120:3072)+'.webp'+v),img('img/deck-b-'+(phone?1536:3072)+'.webp'+v),img('img/deck-c-'+(big?3072:1536)+'.webp'+v)]).then(function(a){deckJ=a[0];S.setImage('dkA',a[1]);S.setImage('dkB',a[2]);S.setImage('dkC',a[3]);S.has.deck=true}).catch(function(e){if(Q.get('debug'))console.warn('deck',e)});
 ED=window.SGCard({isCJ:isCJ,clean:clean,snd:snd,link:letterURL,copy:copy,caption:FACT.card,canShare:!!navigator.share&&Q.get('noshare')!=='1',onName:function(n){store('me',n)},onClose:wroteBack,onSent:leave});
 if(LETTER){$('gK').textContent='For '+LETTER.to;$('gT').textContent=(LETTER.from||'A shipmate')+' wrote to you.';$('gP').textContent='The words are waiting in the stars that were above our ship.';$('gGo').textContent='Come aboard to read them'}
 document.body.classList.add('is-loading');
-Promise.all([fonts,shipP]).then(function(){layout();ready=true;fN=0;document.body.classList.remove('is-loading');document.body.classList.add('ready');requestAnimationFrame(function(n){last=n/1000;frame(n)})});
+/* 書体が遅れて届いたら、星の名前を描き直す。書いている最中なら、閉じるまで待つ */
+function reType(){if(st==='write'){setTimeout(reType,400);return}layout()}
+Promise.all([fonts,shipP]).then(function(){layout();ready=true;if(!fontIn)fontAll.then(reType);fN=0;document.body.classList.remove('is-loading');document.body.classList.add('ready');requestAnimationFrame(function(n){last=n/1000;frame(n)})});
 Promise.all([fonts,shipP,deckP]).then(function(){boardOK=1;if(BACK&&!LETTER){var w8=setInterval(function(){if(ready){clearInterval(w8);resume()}},30);return}if(want||Q.get('go')==='1')setTimeout(enter,want?30:200)});
 var rz=0;addEventListener('resize',function(){if((st==='write'||st==='list')&&Math.abs(innerWidth-W)<2)return;ED.relayout();clearTimeout(rz);rz=setTimeout(function(){if(!ready)return;var sky=cam.tp>5;layout();if(L.mode==='deck'){cam.tf=V.fov;cam.tp=sky?V.sky:V.deck;if(focus&&sky)setFocus(focus)}},120)});
 addEventListener('hashchange',function(){var n=readLetter();if(n)location.reload()});

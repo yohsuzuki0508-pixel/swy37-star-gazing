@@ -75,7 +75,10 @@ button{cursor:pointer;touch-action:manipulation}
 .l-in{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(var(--sat) + 74px) max(26px,calc(50vw - 320px)) calc(var(--sab) + 70px);-webkit-overflow-scrolling:touch;mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 60px),transparent)}
 .list::before{background:rgba(4,7,13,.90)}
 .l-q{width:100%;max-width:640px;display:block;font-weight:200;font-size:clamp(22px,7vw,40px);line-height:1.3;padding:4px 0 14px;margin-bottom:30px;border-bottom:1px solid rgba(255,236,208,.22);caret-color:#ffe9cb;transition:border-color .3s}
-.l-q::placeholder{color:rgba(255,243,226,.88);opacity:1;transition:color .3s}.l-q:focus,.l-q:focus-visible{border-color:rgba(255,236,208,.6);outline:none;border-radius:0}.l-q:focus::placeholder{color:rgba(255,243,226,.55)}
+.l-q::placeholder{color:rgba(255,243,226,.88);opacity:1;transition:color .3s}.l-q:focus,.l-q:focus-visible{border-color:rgba(255,236,208,.6);outline:none;border-radius:0}.l-q{padding-left:7px}
+/* 打ち込める所だと、言葉を足さずに分かるように、待っている間も縦線がまたたく */
+.l-q:placeholder-shown:not(:focus){background:linear-gradient(#ffe9cb,#ffe9cb) no-repeat 0 calc(50% - 5px)/1.5px 1.05em;animation:blink 1.2s steps(1) infinite}@keyframes blink{50%{background-size:0 0}}
+.l-q:focus::placeholder{color:rgba(255,243,226,.55)}
 #lB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;max-width:640px}
 #lB button{min-height:50px;text-align:left;font-size:17.5px;line-height:1.3;color:rgba(255,243,226,.86);transition:color .25s}#lB button:hover{color:#fff}
 #lB.q{display:flex;flex-direction:column}#lB.q button{display:flex;align-items:baseline;gap:12px;width:100%;font-size:21px}#lB small{font-size:14px;color:var(--dim)}#lB button.w{color:#ffd59a}#lB p{grid-column:1/-1;margin-bottom:14px;color:rgba(255,243,226,.78)}
@@ -91,7 +94,7 @@ button{cursor:pointer;touch-action:manipulation}
   .act{flex-direction:row;justify-content:center;bottom:calc(var(--sab) + 10px)}.pill{min-height:44px;font-size:15.5px;padding:0 22px}
   .cap{top:16%}
 }
-@media (prefers-reduced-motion:reduce){.enter i::after{animation:none;transform:none;opacity:.5}.gate-h>*{transform:none}}
+@media (prefers-reduced-motion:reduce){.l-q:placeholder-shown:not(:focus){animation:none}.enter i::after{animation:none;transform:none;opacity:.5}.gate-h>*{transform:none}}
 
 /* iPhone の Safari は、上下の端にある要素の色で自分の帯を塗る。空と海の色を渡して、画面の外まで夜が続くようにする */
 .edge{position:fixed;left:0;right:0;height:12px;z-index:0;pointer-events:none}.edge-t{top:0;background:#0d1524}.edge-b{bottom:0;background:#070d17}
