@@ -90,7 +90,7 @@ var WF=HD+NOISE+[
 'uniform sampler2D uMwT,uWav,uNz;',
 'uniform float uShipOn;uniform vec4 uShip;uniform sampler2D uShL,uShN;uniform vec2 uShS;uniform float uShLit;uniform vec3 uShipB;',
 'uniform float uDeckOn;uniform sampler2D uDkA,uDkB,uDkC;uniform vec3 uLamp,uFlood,uStr,uNight,uStern;uniform vec3 uSpill;',
-'uniform vec4 uBr[4];uniform vec3 uBrC[4];',
+'uniform vec4 uBr[4];uniform vec3 uBrC[4];uniform sampler2D uAr;uniform vec4 uArB;uniform float uArK;',
 'vec3 mw(vec3 d,float lod){vec3 g=uW2G*d;float b=asin(clamp(g.z,-1.,1.))*57.29578;float l=atan(g.y,g.x)/6.2831853;l=fract(l+1.);',
 ' float e=smoothstep(39.5,30.,abs(b));if(e<=0.)return vec3(0.);vec3 t=textureLod(uMwT,vec2(l,b/80.+.5),lod).rgb;return t*t*3.*e;}',
 'vec3 skyB(vec3 d){float h=max(d.y,0.);float g=exp(-h*4.2),g2=exp(-h*15.),g3=exp(-h*55.);',
@@ -126,7 +126,7 @@ var WF=HD+NOISE+[
 '  float fo=(exp(-dz*dz/9.)*ln*.62+exp(-dz*dz/40.)*tr*.34+exp(-pow(dz-3.,2.)/9.)*smoothstep(.22,.40,sx)*smoothstep(.445,.415,sx)*.55)*smoothstep(.45,.85,fw)*br;c+=fo*(vec3(.16,.115,.07)*uShLit*ln+vec3(.020,.027,.033)*uSky);',
 '  float occ=clamp(aw/7.,0.,1.);c=mix(c,c*.35,occ*.75);c+=acc/7.*uExpo*clamp(F*1.55+.10,0.,1.);}}',
 /* 航跡: 船尾から水平線へ伸びる、泡の道 */
-' if(uDeckOn>0.){float z=-p.y,x=p.x;float wd=8.+z*.030;float lat=x/wd;',
+' if(uDeckOn>0.){float z=max(-p.y,0.),x=p.x;float wd=8.+z*.030;float lat=x/wd;',
 '  float core=exp(-lat*lat*1.15);float edge=exp(-pow(abs(lat)-1.05,2.)*9.);',
 '  float wx=(fb(vec2(P.x*.09,P.y*.030),4)-.5)*7.;vec2 fu=vec2((P.x+wx)*.115,P.y*.034);',
 '  float f1=texture(uNz,fu*.9).r,f2=texture(uNz,fu*3.1+.37).g,f3=texture(uNz,fu*9.3+.71).b;',
@@ -142,6 +142,9 @@ var WF=HD+NOISE+[
 'void main(){vec2 q=(gl_FragCoord.xy/uRes*2.-1.)*vec2(uRes.x/uRes.y,1.)*uTan;vec3 c0=normalize(vec3(q,-1.));vec3 d=uWM*c0;',
 ' float px=2.*uTan/uRes.y;vec3 c;float e=smoothstep(-px,px,d.y);',
 ' if(e>=1.)c=sky(d,0.);else if(e<=0.)c=sea(d);else c=mix(sea(vec3(d.x,min(d.y,-1e-4),d.z)),sky(vec3(d.x,max(d.y,1e-4),d.z),0.),e);',
+/* 国のエリア: その国の人の星がある所に、国の色をうすく広げる。雲のむらを掛けて、塗り絵に見えないように */
+' if(uArK>0.&&e>0.){vec2 g=vec2(atan(d.x,-d.z),asin(clamp(d.y,-1.,1.)))*57.29578,a=(g-uArB.xy)*uArB.zw;if(a.x>0.&&a.x<1.&&a.y>0.&&a.y<1.){vec3 k=textureLod(uAr,a,0.).rgb;',
+'  float n=textureLod(uNz,g/57.,0.).r*.6+textureLod(uNz,g/19.+.3,0.).g*.4;c+=k*k*uArK*e*(.66+.68*n);}}',
 ' if(uShipOn>0.&&d.z<-.02){float D=uShip.x;float tt=-D/d.z;vec2 h=vec2(d.x*tt,d.y*tt+uH);vec2 uv=vec2((h.x-uShip.y)/uShip.z+.5,1.-h.y/uShip.w);',
 '  float lod=log2(max(px*D/uShip.z*uShipB.x,1.));float a;vec3 s=shipT(uv,lod,a);c=mix(c,vec3(0.),a)+s*uExpo*a;}',
 ' if(uDeckOn>0.){vec3 s=uSM*c0;float yaw=atan(s.x,-s.z)*57.29578,pit=asin(clamp(s.y,-1.,1.))*57.29578;vec2 uv=vec2((yaw+100.)/200.,(35.-pit)/100.);',
@@ -322,10 +325,12 @@ function Sky(canvas,cfg){
   this.labelW=function(i){return atlas?atlas.R[i][2]:0};
 
   /* ---------- 絵(Blender で描いた船と甲板) ---------- */
+  /* 国のエリアの色の地図。w×h の小さな絵を、明るさが変わった時だけ送り直す */
+  var arT=null,arB=[0,0,1,1];this.setArea=function(w,h,box,data){if(!arT){arT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,arT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data);[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(function(p){gl.texParameteri(gl.TEXTURE_2D,p[0],p[1])});arB=[box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2])]}else{gl.bindTexture(gl.TEXTURE_2D,arT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data)}};
   var T={shL:blk,shN:blk,dkA:blk,dkB:blk,dkC:blk};this.has={ship:false,deck:false};
   this.setImage=function(key,img,mip){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,img);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    if(mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);T[key]=t};
+    if(mip){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);if(T[key]!==blk)gl.deleteTexture(T[key]);T[key]=t};
 
   /* ---------- 画面の大きさ ---------- */
   var S=null,mipsB=[];this.q=1;
@@ -349,7 +354,7 @@ function Sky(canvas,cfg){
     gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,S.f);gl.viewport(0,0,S.w,S.h);
     u=use(P.world);gl.uniform2f(u.uRes,S.w,S.h);gl.uniform1f(u.uTan,self.tan);gl.uniform1f(u.uT,o.seaT);gl.uniform1f(u.uAdv,o.adv);gl.uniform1f(u.uH,o.eye);gl.uniform1f(u.uSky,o.sky);gl.uniform1f(u.uMW,o.mw);gl.uniform1f(u.uExpo,o.shipGain||1);gl.uniform1f(u.uBrK,.62*sm(1.5,7,o.lim));
     gl.uniformMatrix3fv(u.uWM,false,self.WM);gl.uniformMatrix3fv(u.uSM,false,self.SM);gl.uniformMatrix3fv(u.uW2G,false,self.W2G);
-    bind(0,u.uMwT,mwT);bind(1,u.uWav,wvT);bind(2,u.uNz,nzT);bind(3,u.uShL,T.shL);bind(4,u.uShN,T.shN);bind(5,u.uDkA,T.dkA);bind(6,u.uDkB,T.dkB);bind(7,u.uDkC,T.dkC);
+    bind(0,u.uMwT,mwT);bind(1,u.uWav,wvT);bind(2,u.uNz,nzT);bind(3,u.uShL,T.shL);bind(4,u.uShN,T.shN);bind(5,u.uDkA,T.dkA);bind(6,u.uDkB,T.dkB);bind(7,u.uDkC,T.dkC);bind(9,u.uAr,arT||blk);gl.uniform4fv(u.uArB,arB);gl.uniform1f(u.uArK,arT&&o.area||0);
     var sh=o.ship&&self.has.ship?o.ship:null,dk=o.deck&&self.has.deck?o.deck:null;gl.uniform1f(u.uShipOn,sh?1:0);gl.uniform1f(u.uDeckOn,dk?(o.deckA==null?1:o.deckA):0);
     if(sh){gl.uniform4f(u.uShip,sh.D,sh.x,sh.w,sh.h);gl.uniform2f(u.uShS,sh.Sl,sh.Sn);gl.uniform1f(u.uShLit,sh.lit);gl.uniform3f(u.uShipB,sh.texW,0,0)}
     if(dk){gl.uniform3fv(u.uLamp,dk.lamp);gl.uniform3fv(u.uFlood,dk.flood);gl.uniform3fv(u.uStr,dk.string);gl.uniform3fv(u.uNight,dk.night);gl.uniform3fv(u.uStern,dk.stern);gl.uniform3fv(u.uSpill,dk.spill)}
