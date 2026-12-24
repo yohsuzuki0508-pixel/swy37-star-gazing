@@ -250,7 +250,7 @@ function rollCall(){st='roll';$('top').classList.add('on');$('top').inert=false;
   L.ppT=1;rollT=T+span+1.6;
   if(!RM&&W/H<.8){cam.ty=9;cam.slow=.5;at(1.2,function(){cam.ty=0})}
   at(1.2,function(){wave(mob?5:8,1.6)});
-  at(2.5,function(){$('bSkip').hidden=true;st='sky';cam.slow=null;linkUp()})}
+  at(2.2,function(){$('bSkip').hidden=true;st='sky';cam.slow=null;linkUp();litAt=T})}
 /* 点呼を見ていない人(手紙から来た人・飛ばした人)にも、同じ空から始める */
 function linkUp(){L.ppT=1;L.arT=1}
 var tipOn=false,rollT=-1,nextAt=1e9,waveAt=1e9;
@@ -262,7 +262,7 @@ var SAY={c:'Each colour is a country. '+PRESS+' one.',s:'Every star is one of us
 function learn(k){if(did[k])return;did[k]=1;store('did',did)}
 function coachWant(){if(st!=='sky'||HOLD||L.pp<.6||(!lit&&!focus)||CODA||$('toast').classList.contains('on')||$('act').classList.contains('on'))return'';return focus?(did.s?'':'s'):!did.c?'c':did.s&&!did.m?'m':''}
 function stepCoach(){var w=coachWant();
-  if(w!==CO.k){if(CO.k){CO.k='';CO.at=0;if(tipOn)cap(null)}if(!w)CO.at=0;else if(!CO.at)CO.at=T+(w==='s'?1.5:w==='m'?1.4:lit?1:.2);else if(T>CO.at){CO.k=w;CO.t=T;CO.at=0;CO.p=null;cap([SAY[w]],{cls:'tip'});tipOn=true}}
+  if(w!==CO.k){if(CO.k){CO.k='';CO.at=0;if(tipOn)cap(null)}if(!w)CO.at=0;else if(!CO.at)CO.at=T+(w==='s'?1.5:w==='m'?1.4:lit?.6:.2);else if(T>CO.at){CO.k=w;CO.t=T;CO.at=0;CO.p=null;cap([SAY[w]],{cls:'tip'});tipOn=true}}
   if(CO.k==='s'&&T-CO.t>14)learn('s');if(CO.k==='m'&&T-CO.t>9)learn('m');
   var a=null;if(CO.k==='c'&&lit)a=S.toScr(dirOf(lit.my,lit.ma));
   else if(CO.k==='s'){if(!CO.p){var bd=1e9;P.forEach(function(p){if(p.cc!==focus||!p.s||p.vis<.5)return;var d=Math.hypot(p.s[0]-W/2,p.s[1]-H*.42);if(d<bd){bd=d;CO.p=p}})}if(CO.p)a=CO.p.s;if(CO.p)CO.p.flash=Math.max(CO.p.flash,.35+.25*Math.sin(T*3))}
@@ -270,7 +270,7 @@ function stepCoach(){var w=coachWant();
   var r=$('ring');if(a&&(a[0]<0||a[0]>W||a[1]<0||a[1]>H))a=null;r.classList.toggle('on',!!a);r.classList.toggle('big',CO.k==='c');if(a)r.style.transform='translate('+a[0].toFixed(1)+'px,'+a[1].toFixed(1)+'px)';
   return w}
 function skip(){if(st==='gate'||!$('bSkip')||$('bSkip').hidden)return;dropAfter();cap(null);$('bSkip').hidden=true;L.deck=1;L.mode='deck';L.fade=Math.max(L.fade,.001);L.fadeTo=1;L.fadeV=2;L.lampsT=L.floodT=L.strT=L.sternT=0;L.rise=T-3;cam.fov=cam.tf=V.fov;cam.tp=V.sky;cam.ty=0;cam.slow=null;if(RM)cam.pitch=V.sky;snd('scene','stars');$('top').classList.add('on');$('top').inert=false;
-  if(LETTER)at(.8,arrive);else{st='sky';linkUp();nextAt=T+.6;wave(4,1.4)}}
+  if(LETTER)at(.8,arrive);else{st='sky';linkUp();litAt=T+.4;nextAt=T+.6;wave(4,1.4)}}
 
 /* ---------- 言葉をひらく ---------- */
 function openPerson(p,from,how,m){
