@@ -9,7 +9,7 @@
 var CW=540,CH=675,TW=422,TX=(CW-TW)/2,MAX=280;                     /* 箱の大きさと、言葉の幅 */
 var Y_TO=150,Y_NM=203,Y_TX=240,Y_CP=652,FS1=25,FS0=15,ROOM=312;     /* 置く高さ(基線)、言葉の大きさの上限と下限、言葉に使う高さ */
 var FAM='Nunito,"M PLUS Rounded 1c","Zen Maru Gothic",sans-serif',CJF='"Zen Maru Gothic",Nunito,sans-serif';
-var START=['Do you remember\u2026','I still think about\u2026','How are you, really?','When can we meet?'];
+var START=['Do you remember\u2026','When can we meet?'];   /* 二つだけ。思い出すことと、また会うこと */
 function clamp(v,a,b){return v<a?a:v>b?b:v}
 function el(tag,cls,o){var e=document.createElement(tag);if(cls)e.className=cls;for(var k in o||{}){if(k==='text')e.textContent=o[k];else e.setAttribute(k,o[k])}return e}
 
@@ -28,7 +28,7 @@ window.SGCard=function(opts){
   sg.append(dash,nm);cd.append(bk,gr,pTo,pNm,ln,tx,sg,cp,pr,pr2,fx);sl.append(cd);rise.append(sl);box.append(rise,glow);
   START.forEach(function(s){var b=el('button','',{type:'button',text:s});b.addEventListener('click',function(){begin(s)});st.append(b)});
   row.append(bLink,bSave);go.append(bGo,row,note);ui.append(st,go);inn.append(q,box,ui);root.append(inn,x);document.body.appendChild(root);
-  bLink.hidden=!opts.canShare;
+  bLink.hidden=!opts.canShare;bSave.hidden=!!opts.canShare;   /* 送るボタンの下に置くのは、もしもの時の一つだけ */
 
   /* ---------- 測る ---------- */
   var mc=document.createElement('canvas').getContext('2d');
@@ -82,7 +82,7 @@ window.SGCard=function(opts){
   function relayout(){if(!on)return;compose();place()}
   function face(){var has=!!tidy();root.classList.toggle('has',has);st.inert=has;go.inert=!has}
   function say(s,ask){note.textContent=s;root.classList.toggle('ask',!!ask)}
-  function plain(){say(opts.canShare?'Opens your own apps. The link writes your words in this sky.':'Paste it wherever you two talk. Nothing is posted here.')}
+  function plain(){say('')}
 
   /* ---------- 書く ---------- */
   function begin(s){tx.focus({preventScroll:true});tx.value=s.replace(/\u2026$/,'')+' ';tx.setSelectionRange(tx.value.length,tx.value.length);input()}

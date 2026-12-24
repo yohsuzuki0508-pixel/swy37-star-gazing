@@ -168,7 +168,7 @@ var SV=HD+[
 ' float tw=1.;{float k=clamp(air*.055,.05,.62);float s=aM.y*97.;tw=1.+k*(sin(uT*(5.+h1(s)*7.)+s)*.55+sin(uT*(11.+h1(s+3.)*9.)+s*3.)*.45);}',
 ' float e=uGain*pow(fl*bo,.66)*ext*vis*tw*smoothstep(8.6,4.6,m-(bo-1.)*.6);',
 ' float em=per?mix(1.,.10+.90*P.a,pp):mix(1.,uBg,uPp);e*=em;',
-' float rad=(.50+.62*pow(fl*bo*min(1.,ext*1.6),.27))*uPx*(1.+.46*pp*(.35+.65*P.a));e*=min(1.,rad*rad/.46);rad=max(rad,.68);vR=rad;vP=vec2(9.+11.*pp,pp*P.a*(1.+.8*P.b));gl_PointSize=min(ceil(rad*vP.x),200.);',
+' float rad=(.50+.62*pow(fl*bo*min(1.,ext*1.6),.27))*uPx*(1.+.46*pp*(.35+.65*P.a));e*=min(1.,rad*rad/.46);rad=max(rad,.68);vR=rad;vP=vec2(9.+11.*pp,pp*P.a*smoothstep(.34,.85,P.a)*(1.+.8*P.b));gl_PointSize=min(ceil(rad*vP.x),200.);',
 ' vec3 col=aC;col=mix(col,vec3(1.,.80,.52),clamp(P.r*.55+P.g*.5+P.b*.4,0.,.75)*(1.-pp));col=mix(col,Q.rgb*Q.rgb*1.25,pp*.86);col*=mix(vec3(1.),vec3(1.,.74,.48),clamp(1.-ext,0.,.85));',
 ' float dm=1.;vec2 sp=(q*.5+.5)*uRes;if(uHole.z>0.){vec2 z=(sp-uHole.xy)/uHole.zw;dm=mix(1.,smoothstep(.55,1.7,length(z)),uDim);}',
 ' vC=vec4(col*e*dm*(1.-uDim*.30),e);gl_Position=vec4(q,0.,1.);}'].join('\n');

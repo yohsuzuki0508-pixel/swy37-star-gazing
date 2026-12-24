@@ -14,7 +14,8 @@ button{cursor:pointer;touch-action:manipulation}
 .top{position:fixed;z-index:5;inset:0 0 auto;padding:calc(var(--sat) + 10px) max(20px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
 .top.on{opacity:1}.top.on .tools{pointer-events:auto}
 .top.low{opacity:.0}.top.low .tools{pointer-events:none}
-.mark{font-weight:400;font-size:14px;letter-spacing:.06em;color:var(--dim)}
+/* 近づいている国の名前 */
+.here{font-weight:500;font-size:19px;letter-spacing:.01em;opacity:0;transition:opacity .5s ease}.here.on{opacity:1;transition-duration:1s}
 .tools{display:flex;align-items:center;gap:6px}
 .tool{min-height:44px;padding:0 12px;font-size:14px;letter-spacing:.03em;color:var(--dim);transition:color .3s}
 .tool:hover{color:var(--ink)}
@@ -59,15 +60,9 @@ button{cursor:pointer;touch-action:manipulation}
 .act{position:fixed;z-index:6;left:0;right:0;bottom:calc(var(--sab) + clamp(18px,4.2vh,48px));display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transform:translateY(8px);transition:opacity .8s ease,transform .9s var(--ease);pointer-events:none}
 .act.on{opacity:1;transform:none;pointer-events:auto}
 
-/* 国の帯。甲板の手すりの下に、行き先の札のように並ぶ */
-.cty{position:fixed;z-index:5;left:0;right:0;bottom:calc(var(--sab) + 4px);display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;padding:0 max(18px,env(safe-area-inset-left));opacity:0;transform:translateY(6px);transition:opacity .7s ease,transform .8s var(--ease);pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
-.cty::-webkit-scrollbar{display:none}
-.cty.on{opacity:1;transform:none;pointer-events:auto}
-.cty::before,.cty::after{content:"";margin:auto}
-.cty button{position:relative;flex:none;min-height:48px;padding:0 11px;font-size:14.5px;font-weight:500;letter-spacing:.01em;white-space:nowrap;color:rgba(255,243,226,.72);text-shadow:0 0 8px rgba(4,7,13,.9),0 1px 2px rgba(4,7,13,.8);transition:color .3s}
-.cty button:hover{color:var(--ink)}
-.cty button::after{content:"";position:absolute;left:50%;bottom:8px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--c);box-shadow:0 0 9px 1px var(--c);transform:scale(0);transition:transform .45s var(--ease)}
-.cty button[aria-pressed=true]{color:#fff}.cty button[aria-pressed=true]::after{transform:none}
+/* 画面の下に置く、ただ一つのもの */
+.one{position:fixed;z-index:5;left:50%;bottom:calc(var(--sab) + clamp(8px,2vh,22px));transform:translateX(-50%);min-height:48px;padding:0 24px;font-size:16px;letter-spacing:.01em;white-space:nowrap;color:rgba(255,243,226,.84);text-shadow:0 0 10px rgba(4,7,13,.9);opacity:0;transition:opacity .35s ease,color .3s;pointer-events:none}
+.one.on{opacity:1;pointer-events:auto;transition-duration:.9s,.3s}.one:hover{color:#fff}
 
 /* 閉じる印 */
 .list{position:fixed;z-index:9;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none}.list.on{opacity:1;pointer-events:auto}.list::before{content:"";position:absolute;inset:0}
@@ -75,16 +70,14 @@ button{cursor:pointer;touch-action:manipulation}
 .c-x::before,.c-x::after{content:"";position:absolute;left:15px;right:15px;top:50%;height:1px;background:rgba(255,243,226,.8);transform:rotate(45deg)}.c-x::after{transform:rotate(-45deg)}
 
 /* 名前の一覧 */
-.l-in{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(var(--sat) + 74px) max(26px,calc(50vw - 470px)) calc(var(--sab) + 70px);-webkit-overflow-scrolling:touch;mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 60px),transparent)}
-.list::before{background:rgba(4,7,13,.80)}
-.l-t{font-weight:200;font-size:clamp(30px,4vw,52px);line-height:1.2;margin-bottom:34px;text-wrap:balance}
-.l-c{margin-bottom:26px;display:grid;grid-template-columns:1fr;gap:2px}
-.l-c h3{font-weight:400;font-size:13.5px;letter-spacing:.03em;color:var(--dim)}
-.l-c div{display:flex;flex-wrap:wrap;margin-left:-10px}
-.l-c button{min-height:44px;padding:0 10px;font-size:19px;font-weight:400;color:rgba(255,243,226,.9);transition:color .25s,text-shadow .25s}
-.l-c button:hover{color:#fff;text-shadow:0 0 16px rgba(255,206,140,.9)}
-.l-c button.w{color:#ffd59a}
-@media (min-width:760px){.l-c{grid-template-columns:190px 1fr;gap:20px}.l-c h3{padding-top:11px}}
+.l-in{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(var(--sat) + 74px) max(26px,calc(50vw - 320px)) calc(var(--sab) + 70px);-webkit-overflow-scrolling:touch;mask-image:linear-gradient(transparent,#000 90px,#000 calc(100% - 60px),transparent)}
+.list::before{background:rgba(4,7,13,.90)}
+.l-q{width:100%;max-width:640px;display:block;font-weight:200;font-size:clamp(22px,7vw,40px);line-height:1.3;padding:4px 0 14px;margin-bottom:30px;border-bottom:1px solid rgba(255,236,208,.22);caret-color:#ffe9cb;transition:border-color .3s}
+.l-q::placeholder{color:rgba(255,243,226,.88);opacity:1;transition:color .3s}.l-q:focus,.l-q:focus-visible{border-color:rgba(255,236,208,.6);outline:none;border-radius:0}.l-q:focus::placeholder{color:rgba(255,243,226,.42)}
+#lB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;max-width:640px}
+#lB button{min-height:50px;text-align:left;font-size:17.5px;line-height:1.3;color:rgba(255,243,226,.86);transition:color .25s}#lB button:hover{color:#fff}
+#lB.q{display:block}#lB.q button{display:flex;align-items:baseline;gap:12px;width:100%;font-size:21px}#lB small{font-size:14px;color:var(--dim)}#lB button.w{color:#ffd59a}#lB p{color:var(--dim)}
+@media (min-width:760px){#lB:not(.q){grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .toast{position:fixed;z-index:10;left:0;right:0;bottom:calc(var(--sab) + 62px);padding:0 30px;text-align:center;font-weight:300;font-size:clamp(18px,1.7vw,24px);line-height:1.6;text-wrap:balance;opacity:0;transition:opacity 1s ease;pointer-events:none;text-shadow:0 0 20px rgba(4,7,13,.9)}
 .toast.on{opacity:1}
